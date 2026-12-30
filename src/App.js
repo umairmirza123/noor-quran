@@ -31,9 +31,7 @@ const SU=[{n:1,a:"الفاتحة",e:"Al-Fatihah",m:"The Opening",v:7,t:"M",j:1},
 const REC=[{id:"ar.alafasy",n:"Mishary Alafasy",f:"🇰🇼"},{id:"ar.abdulbasitmurattal",n:"Abdul Basit",f:"🇪🇬"},{id:"ar.abdurrahmaanas-sudais",n:"As-Sudais",f:"🇸🇦"},{id:"ar.husary",n:"Al-Husary",f:"🇪🇬"},{id:"ar.minshawi",n:"Al-Minshawi",f:"🇪🇬"},{id:"ar.ahmedajamy",n:"Al-Ajamy",f:"🇸🇦"},{id:"ar.muhammadayyoub",n:"Muhammad Ayyub",f:"🇸🇦"},{id:"ar.muhammadjibreel",n:"M. Jibreel",f:"🇪🇬"}];
 const LNG=[{c:"en",id:"en.sahih",n:"English",f:"🇬🇧"},{c:"ur",id:"ur.jalandhry",n:"Urdu",f:"🇵🇰"},{c:"fr",id:"fr.hamidullah",n:"French",f:"🇫🇷"},{c:"tr",id:"tr.diyanet",n:"Turkish",f:"🇹🇷"},{c:"bn",id:"bn.bengali",n:"Bengali",f:"🇧🇩"},{c:"id",id:"id.indonesian",n:"Indonesian",f:"🇮🇩"},{c:"de",id:"de.aburida",n:"German",f:"🇩🇪"},{c:"es",id:"es.cortes",n:"Spanish",f:"🇪🇸"},{c:"ru",id:"ru.kuliev",n:"Russian",f:"🇷🇺"},{c:"zh",id:"zh.majian",n:"Chinese",f:"🇨🇳"},{c:"fa",id:"fa.makarem",n:"Persian",f:"🇮🇷"},{c:"it",id:"it.piccardo",n:"Italian",f:"🇮🇹"}];
 const MOODS={anxious:{emoji:"😰",label:"Anxious",color:"#4A90D9",reciter:"ar.alafasy",verses:["2:286","3:139","94:5","94:6","65:3","13:28"],desc:"Allah does not burden a soul beyond what it can bear"},grateful:{emoji:"🤲",label:"Grateful",color:"#4CAF50",reciter:"ar.abdulbasitmurattal",verses:["14:7","31:12","2:152","16:18","55:13","27:19"],desc:"If you are grateful, I will surely increase you"},sad:{emoji:"💔",label:"Sad",color:"#7E57C2",reciter:"ar.minshawi",verses:["94:5","94:6","2:155","2:156","2:286","3:139"],desc:"Verily, with hardship comes ease"},hopeful:{emoji:"🌅",label:"Hopeful",color:"#FF9800",reciter:"ar.husary",verses:["2:186","40:60","42:25","39:53","12:87","15:56"],desc:"Do not despair of the mercy of Allah"},scared:{emoji:"😟",label:"Fearful",color:"#E91E63",reciter:"ar.abdurrahmaanas-sudais",verses:["3:173","2:286","8:46","9:51","33:3","65:3"],desc:"Allah is sufficient for us"},seeking:{emoji:"🔍",label:"Seeking Guidance",color:"#00BCD4",reciter:"ar.alafasy",verses:["1:6","2:2","3:8","20:114","2:269","6:125"],desc:"Guide us to the straight path"},peaceful:{emoji:"🕊️",label:"At Peace",color:"#8BC34A",reciter:"ar.ahmedajamy",verses:["13:28","89:27","89:28","89:29","89:30","10:62"],desc:"In the remembrance of Allah do hearts find rest"},lonely:{emoji:"🌙",label:"Lonely",color:"#9C27B0",reciter:"ar.muhammadayyoub",verses:["2:186","50:16","57:4","58:7","9:40","20:46"],desc:"We are closer to him than his jugular vein"}};
-const THEMES=[{id:"patience",name:"Patience",icon:"🏔️",cnt:90},{id:"mercy",name:"Allah's Mercy",icon:"💧",cnt:114},{id:"paradise",name:"Paradise",icon:"🌿",cnt:70},{id:"stories",name:"Prophet Stories",icon:"📖",cnt:150},{id:"science",name:"Scientific Signs",icon:"🔬",cnt:45},{id:"women",name:"Women in Quran",icon:"👩",cnt:35},{id:"justice",name:"Justice",icon:"⚖️",cnt:55},{id:"nature",name:"Nature Signs",icon:"🌍",cnt:80},{id:"dua",name:"Quranic Du'as",icon:"🤲",cnt:40},{id:"night",name:"Night & Reflection",icon:"🌙",cnt:30}];
-const CHAT_KEYS={"pillar":"pillars","five pillars":"pillars","arkan":"pillars","iman":"iman","faith":"iman","belief":"iman","article":"iman","salah":"prayer","prayer":"prayer","namaz":"prayer","salat":"prayer","quran":"quran","koran":"quran","mushaf":"quran","prophet":"prophets","nabi":"prophets","messenger":"prophets","rasul":"prophets","ramadan":"ramadan","fasting":"ramadan","sawm":"ramadan","roza":"ramadan","iftar":"ramadan","suhoor":"ramadan","hajj":"hajj","pilgrim":"hajj","mecca":"hajj","makkah":"hajj","umrah":"hajj","kaaba":"hajj","kabah":"hajj","wudu":"wudu","ablution":"wudu","wudhu":"wudu","ghusl":"wudu","zakat":"zakat","charity":"zakat","sadaqah":"zakat","alms":"zakat","dua":"dua","supplication":"dua","dhikr":"dua","azkar":"dua","jannah":"jannah","paradise":"jannah","heaven":"jannah","jahannam":"jahannam","hell":"jahannam","fire":"jahannam","angel":"angels","malaika":"angels","jibreel":"angels","fatihah":"fatihah","fatiha":"fatihah","opening":"fatihah","baqarah":"baqarah","cow":"baqarah","ikhlas":"ikhlas","sincerity":"ikhlas","ayat":"ayatul","kursi":"ayatul","surah":"surahinfo","meaning":"surahinfo","tafsir":"tafsir","tafseer":"tafsir","explanation":"tafsir","nikah":"nikah","marriage":"nikah","wedding":"nikah","death":"death","janazah":"death","burial":"death","funeral":"death","halal":"halal","haram":"halal","food":"halal","seerah":"seerah","muhammad":"seerah","biography":"seerah","hijab":"hijab","modest":"hijab","women":"hijab","tawhid":"tawhid","monotheism":"tawhid","oneness":"tawhid","shirk":"tawhid"};
-const KB={pillars:"**Five Pillars of Islam:**\n1. **Shahādah** — Declaration of faith\n2. **Ṣalāh** — Five daily prayers\n3. **Zakāh** — 2.5% annual charity\n4. **Ṣawm** — Fasting in Ramadan\n5. **Ḥajj** — Pilgrimage to Makkah\n\n📖 Bukhari 8; Muslim 16",iman:"**Six Articles of Iman:** Belief in Allah, Angels, Divine Books, Prophets, Day of Judgment, and Divine Decree (Al-Qadr).\n\n📖 Hadith of Jibreel — Muslim 8",prayer:"**Five Daily Prayers:**\nFajr (2), Dhuhr (4), Asr (4), Maghrib (3), Isha (4)\nAdditional: Sunnah, Witr, Tahajjud, Duha\n\n📖 Quran 4:103; Bukhari 528",quran:"**The Holy Quran:** 114 Surahs · 6,236 Verses · 30 Juz · Revealed over 23 years to Prophet Muhammad ﷺ through Angel Jibreel. 86 Meccan + 28 Medinan surahs. Preserved unchanged.\n\n\"We sent down the reminder, and We will be its guardian.\" — **Quran 15:9**",prophets:"**25 Prophets in the Quran:** Adam, Idris, Nuh, Hud, Salih, Ibrahim, Lut, Ismail, Ishaq, Ya'qub, Yusuf, Ayyub, Shu'ayb, Musa, Harun, Dhul-Kifl, Dawud, Sulayman, Ilyas, Al-Yasa, Yunus, Zakariya, Yahya, Isa, Muhammad ﷺ\n\n📖 Quran 6:83-86",ramadan:"**Ramadan:** 9th Islamic month. Fast dawn to sunset. Quran first revealed in Ramadan. **Laylatul Qadr** is better than 1,000 months. Tarawih prayers nightly. Ends with Eid al-Fitr.\n\n📖 Quran 2:185; Bukhari 1899",hajj:"**Hajj Rituals:** Ihram, Tawaf (7 circuits), Sa'i (Safa-Marwa), Day of Arafat, Muzdalifah, Rami al-Jamarat, Sacrifice. Obligatory once if able.\n\n📖 Quran 22:27; Muslim 1218",wudu:"**Wudu Steps:** 1. Niyyah + Bismillah 2. Hands ×3 3. Mouth ×3 4. Nose ×3 5. Face ×3 6. Arms to elbows ×3 7. Head once 8. Ears once 9. Feet to ankles ×3\n\n📖 Quran 5:6; Bukhari 159",zakat:"**Zakat:** 2.5% of savings held one lunar year. Nisab: ~85g gold. 8 recipient categories in Quran 9:60: poor, needy, collectors, new Muslims, slaves, debtors, Allah's cause, travelers.\n\n📖 Quran 2:43; Bukhari 1395",dua:"**Essential Du'as:**\nBefore eating: Bismillah · After: Alhamdulillah\nSleep: Bismika Allahumma amootu wa ahya\nWaking: Alhamdulillahil-ladhi ahyana\nDistress: La ilaha illa Anta, Subhanaka\nIstighfar: Astaghfirullaha wa atoobu ilayh\n\n📖 Hisn al-Muslim",jannah:"**Jannah (Paradise):** 8 gates, multiple levels. Firdaus is highest. Gardens with rivers, eternal youth, no sorrow. Greatest reward: seeing Allah's face. \"In Paradise is what no eye has seen, no ear has heard.\"\n\n📖 Bukhari 3244; Muslim 2824",jahannam:"**Jahannam:** 7 gates (Quran 15:44). Punishment for disbelief and major sins. But Allah's mercy prevails — He kept 99 of 100 parts of mercy for Judgment Day.\n\n📖 Muslim 2752",fatihah:"**Surah Al-Fatihah (The Opening):** Greatest Surah. Recited in every rak'ah. Called **Umm al-Kitab** (Mother of the Book). It praises Allah, affirms His mercy, acknowledges Judgment Day, declares exclusive worship, and asks for guidance. Prayer is invalid without it.\n\n📖 Bukhari 756; Quran 15:87",baqarah:"**Surah Al-Baqarah:** Longest Surah (286 verses). Contains **Ayat al-Kursi** (2:255) — greatest verse. Covers laws of fasting, Hajj, marriage, finance. Last 2 verses protect whoever recites them at night.\n\n📖 Muslim 804",ikhlas:"**Surah Al-Ikhlas:** Equal to **one-third of the Quran**. Summarizes Tawhid: Allah is One (Ahad), Self-Sufficient (As-Samad), does not beget nor was begotten, nothing is comparable to Him.\n\n📖 Bukhari 5015; Muslim 811",ayatul:"**Ayat al-Kursi (2:255):** Greatest verse. Affirms Allah's sovereignty and power. Recite after each prayer — nothing prevents entering Paradise except death. Recite before sleep for protection.\n\n📖 Muslim 810",surahinfo:"**Quran Surahs:** 114 total. 86 Meccan (faith, Tawhid, prophets) + 28 Medinan (laws, community). Longest: Al-Baqarah (286). Shortest: Al-Kawthar (3). Study Tafsir Ibn Kathir for deep understanding.\n\n📖 Use Study mode for Tafsir!",tafsir:"**Tafsir (Quran Explanation):** Major works: **Ibn Kathir** (Hadith-based), **Al-Tabari** (earliest), **Al-Qurtubi** (legal), **Al-Jalalayn** (concise). This app includes Tafsir Ibn Kathir.\n\n📖 Quran 47:24",nikah:"**Nikah (Marriage):** Requirements: consent of both, wali (guardian), mahr (dowry), two witnesses, public announcement. \"When a man marries, he has completed half of his religion.\"\n\n📖 Quran 4:4; Muslim 1006",death:"**Janazah (Funeral):** At death say Shahādah. Ghusl (washing), Kafan (shrouds), Salat al-Janazah (4 takbeers), burial facing Qiblah. Say: Inna lillahi wa inna ilayhi raji'un.\n\n📖 Quran 2:156; Bukhari 1240",halal:"**Halal & Haram:** All food halal except: pork, alcohol, blood, carrion, animals not slaughtered in Allah's name. \"He has forbidden dead animals, blood, pork, and that dedicated to other than Allah.\" — **Quran 2:173**",seerah:"**Prophet Muhammad ﷺ:** Born Makkah 570 CE. First revelation age 40 in Cave Hira. Hijrah to Madinah 622 CE. Conquered Makkah 630 CE. Farewell Sermon on Arafat. Passed away 632 CE. Sent as mercy to all mankind (Quran 21:107).\n\n📖 Ar-Rahiq Al-Makhtum",hijab:"**Hijab & Modesty:** Islam prescribes modesty for both genders. Women: cover body except face and hands (Quran 33:59). Men: lower gaze, cover navel to knee. \"Modesty is a branch of Iman.\" — Prophet ﷺ\n\n📖 Quran 24:30-31; Bukhari 9",tawhid:"**Tawhid (Monotheism):** Core of Islam. 3 categories: Rububiyyah (Allah is Creator), Uluhiyyah (worship Him alone), Asma wa Sifat (unique Names & Attributes). Shirk (partners with Allah) is the greatest sin.\n\n📖 Quran 112:1-4",angels:"**Angels:** Created from light, always obey Allah. Key angels: **Jibreel** (revelation), **Mikail** (sustenance), **Israfil** (trumpet), **Malak al-Mawt** (death), **Munkar & Nakir** (grave), **Kiraman Katibin** (recording deeds).\n\n📖 Quran 2:97; Muslim 2637"};
+const THEMES=[{id:"patience",name:"Patience",icon:"🏔️",word:"patience"},{id:"mercy",name:"Allah's Mercy",icon:"💧",word:"mercy"},{id:"paradise",name:"Paradise",icon:"🌿",word:"paradise"},{id:"stories",name:"Prophets",icon:"📖",word:"prophet"},{id:"signs",name:"Signs",icon:"✨",word:"signs"},{id:"women",name:"Women",icon:"👩",word:"women"},{id:"justice",name:"Justice",icon:"⚖️",word:"justice"},{id:"nature",name:"The Earth",icon:"🌍",word:"earth"},{id:"dua",name:"Our Lord",icon:"🤲",word:"our lord"},{id:"night",name:"Night",icon:"🌙",word:"night"}];
 const ft=s=>{if(!s||isNaN(s))return"0:00";return`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`};
 
 // Clean Arabic text: strip Bismillah from verse 1 (API embeds it)
@@ -140,7 +138,6 @@ export default function NoorApp() {
   const [q,setQ]=useState("");const [filter,setFilter]=useState("all");const [juz,setJuz]=useState(0);
   const [lang,setLang]=useState(LNG[0]);const [lang2,setLang2]=useState(null);
   const [rec,setRec]=useState(REC[0]);const [showTlit,setShowTlit]=useState(true);
-  const [showTaf,setShowTaf]=useState({});
   const [bm,setBm]=useState(()=>{try{return JSON.parse(localStorage?.getItem?.("noor_bm")||"[]")}catch{return[]}});
   const [vrs,setVrs]=useState([]);const [trVrs,setTrVrs]=useState([]);const [trVrs2,setTrVrs2]=useState([]);
   const [ld,setLd]=useState(false);
@@ -151,8 +148,6 @@ export default function NoorApp() {
   const [prog, setProg] = useState(0);
   const [dur, setDur] = useState(0);
   const [daily,setDaily]=useState(null);
-  const [msgs,setMsgs]=useState([]);const [chatIn,setChatIn]=useState("");const [chatLd,setChatLd]=useState(false);
-  const chatRef=useRef(null);
   const [journal,setJournal]=useState(()=>{try{return JSON.parse(localStorage?.getItem?.("noor_journal")||"{}")}catch{return{}}});
   const [editingNote,setEditingNote]=useState(null);const [noteText,setNoteText]=useState("");
   const [moodMode,setMoodMode]=useState(null);const [moodVerses,setMoodVerses]=useState([]);const [moodLd,setMoodLd]=useState(false);
@@ -161,30 +156,7 @@ export default function NoorApp() {
   const [mushafPage,setMushafPage]=useState(1); // Current Mushaf page (1-604)
   const [mushafLines,setMushafLines]=useState(null); // QPC v2 word data grouped by line
   const [mushafLd,setMushafLd]=useState(false);
-  const [qfToken,setQfToken]=useState(null); // Quran Foundation OAuth token
-  
-  // Quran Foundation API credentials
-  const QF_ID="9c9dd24f-9873-4211-a6b5-502ac85754bf";
-  const QF_SECRET="d6uetkamUhnfIhHoFedfaVGcFG";
-  const QF_AUTH="https://prelive-oauth2.quran.foundation";
-  const QF_API="https://apis-prelive.quran.foundation/content/api/v4";
   const QF_FONTS="https://verses.quran.foundation/fonts/quran/hafs/v2/woff2";
-
-  // Get OAuth2 token
-  const getToken=async()=>{
-    if(qfToken)return qfToken;
-    try{
-      const r=await fetch(`${QF_AUTH}/oauth2/token`,{
-        method:"POST",
-        headers:{"Content-Type":"application/x-www-form-urlencoded",
-          "Authorization":"Basic "+btoa(`${QF_ID}:${QF_SECRET}`)},
-        body:"grant_type=client_credentials&scope=content"
-      });
-      const d=await r.json();
-      if(d.access_token){setQfToken(d.access_token);return d.access_token}
-    }catch(e){console.log("Token error:",e)}
-    return null;
-  };
 
   // Fetch Mushaf page word data via Vercel proxy (bypasses CORS)
   useEffect(()=>{
@@ -214,7 +186,8 @@ export default function NoorApp() {
   // Surah to Mushaf page mapping (start page of each surah in Madani Mushaf)
   const SURAH_PAGES=[0,1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,495,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604];
   const [readSurahs,setReadSurahs]=useState(()=>{try{return JSON.parse(localStorage?.getItem?.("noor_read")||"[]")}catch{return[]}});
-  const [aiQuery,setAiQuery]=useState("");const [aiResults,setAiResults]=useState(null);const [aiLd,setAiLd]=useState(false);
+  const [searchQ,setSearchQ]=useState("");const [searchRes,setSearchRes]=useState(null);const [searchLd,setSearchLd]=useState(false);const [searchErr,setSearchErr]=useState(false);
+  const searchId=useRef(0);
   const [showSplash,setShowSplash]=useState(true);
   const [splashPhase,setSplashPhase]=useState(0); // 0=bismillah, 1=dedication, 2=hadith, 3=fadeout
 
@@ -260,7 +233,7 @@ export default function NoorApp() {
     2:[{num:1,ar:"الٓمٓ",tl:"Alif-Laam-Meem",tr:"Alif, Lam, Mim.",gn:8,jz:1,pg:2},{num:2,ar:"ذَٰلِكَ ٱلْكِتَـٰبُ لَا رَيْبَ فِيهِ هُدًۭى لِّلْمُتَّقِينَ",tl:"Dhaalikal Kitaabu laa raiba feeh; hudal lilmuttaqeen",tr:"This is the Book about which there is no doubt, a guidance for those conscious of Allah –",gn:9,jz:1,pg:2},{num:3,ar:"ٱلَّذِينَ يُؤْمِنُونَ بِٱلْغَيْبِ وَيُقِيمُونَ ٱلصَّلَوٰةَ وَمِمَّا رَزَقْنَـٰهُمْ يُنفِقُونَ",tl:"Allazeena yu'minoona bilghaibi wa yuqeemoonas-salaata wa mimmaa razaqnaahum yunfiqoon",tr:"Who believe in the unseen, establish prayer, and spend out of what We have provided for them,",gn:10,jz:1,pg:2},{num:4,ar:"وَٱلَّذِينَ يُؤْمِنُونَ بِمَآ أُنزِلَ إِلَيْكَ وَمَآ أُنزِلَ مِن قَبْلِكَ وَبِٱلْـَٔاخِرَةِ هُمْ يُوقِنُونَ",tl:"Wallazeena yu'minoona bimaa unzila ilaika wa maa unzila min qablika wa bil-aakhirati hum yooqinoon",tr:"And who believe in what has been revealed to you, [O Muhammad], and what was revealed before you, and of the Hereafter they are certain [in faith].",gn:11,jz:1,pg:2},{num:5,ar:"أُو۟لَـٰٓئِكَ عَلَىٰ هُدًۭى مِّن رَّبِّهِمْ وَأُو۟لَـٰٓئِكَ هُمُ ٱلْمُفْلِحُونَ",tl:"Ulaa-ika 'alaa hudam mir-Rabbihim wa ulaa-ika humul muflihoon",tr:"Those are upon [right] guidance from their Lord, and it is those who are the successful.",gn:12,jz:1,pg:2}],
   };
 
-  const openSurah=async(s)=>{setLd(true);setFetchErr(false);setVrs([]);setTrVrs([]);setTrVrs2([]);setSurah(s);setTab("read");setShowTaf({});setMushafPage(SURAH_PAGES[s.n]||1);window.scrollTo(0,0);
+  const openSurah=async(s)=>{setLd(true);setFetchErr(false);setVrs([]);setTrVrs([]);setTrVrs2([]);setSurah(s);setTab("read");setMushafPage(SURAH_PAGES[s.n]||1);window.scrollTo(0,0);
     try{
       const[ar,tr]=await Promise.all([fetch(`${API}/surah/${s.n}/editions/quran-uthmani,en.transliteration`),fetch(`${API}/surah/${s.n}/${lang.id}`)]);
       const ad=await ar.json(),td=await tr.json();
@@ -295,23 +268,22 @@ export default function NoorApp() {
 
   const loadMood=async(mood)=>{setMoodMode(mood);setMoodLd(true);setMoodVerses([]);setTab("mood");try{const ps=MOODS[mood].verses.map(v=>fetch(`${API}/ayah/${v}/editions/quran-uthmani,en.sahih`).then(r=>r.json()));const rs=await Promise.all(ps);setMoodVerses(rs.filter(r=>r.code===200).map(r=>({ar:r.data[0].text,tr:r.data[1].text,ref:`${r.data[0].surah.englishName} ${r.data[0].numberInSurah}`,gn:r.data[0].number,num:r.data[0].numberInSurah})))}catch{}setMoodLd(false)};
 
-  const AI_FALLBACK={
-    "Patience":[{surah:2,ayah:153,text:"O you who believe, seek help through patience and prayer",relevance:"Foundation of patience"},{surah:3,ayah:200,text:"O you who believe! Be patient and excel in patience",relevance:"Excellence through patience"},{surah:16,ayah:127,text:"Be patient - and your patience is only through Allah",relevance:"Divine source of patience"},{surah:39,ayah:10,text:"The patient will be given their reward without account",relevance:"Unlimited reward"},{surah:11,ayah:115,text:"And be patient, for indeed Allah does not allow to be lost the reward of those who do good",relevance:"Patience preserves reward"},{surah:46,ayah:35,text:"So be patient as were those of determination among the messengers",relevance:"Prophetic patience"}],
-    "Allah's Mercy":[{surah:39,ayah:53,text:"Do not despair of the mercy of Allah. Indeed, Allah forgives all sins",relevance:"Infinite forgiveness"},{surah:7,ayah:156,text:"My mercy encompasses all things",relevance:"All-encompassing mercy"},{surah:6,ayah:54,text:"Your Lord has decreed upon Himself mercy",relevance:"Self-decreed mercy"},{surah:21,ayah:107,text:"We have not sent you except as a mercy to the worlds",relevance:"Prophet as mercy"},{surah:12,ayah:87,text:"No one despairs of relief from Allah except the disbelieving people",relevance:"Hope in Allah"},{surah:15,ayah:49,text:"Inform My servants that it is I who am the Forgiving, the Merciful",relevance:"Divine introduction"}],
-    "Paradise":[{surah:3,ayah:133,text:"Hasten to forgiveness from your Lord and a garden as wide as the heavens and earth",relevance:"Racing to Paradise"},{surah:56,ayah:89,text:"Rest, bounty, and a Garden of Pleasure",relevance:"Rewards described"},{surah:55,ayah:46,text:"For he who feared standing before his Lord are two gardens",relevance:"Two gardens for the fearful"},{surah:9,ayah:72,text:"Allah has promised the believing men and believing women gardens beneath which rivers flow",relevance:"Promise to believers"},{surah:13,ayah:35,text:"The example of Paradise: beneath it rivers flow, its fruit is lasting and its shade",relevance:"Paradise described"},{surah:47,ayah:15,text:"In it are rivers of water unaltered, rivers of milk, rivers of wine, rivers of purified honey",relevance:"Rivers of Paradise"}],
-    "default":[{surah:2,ayah:286,text:"Allah does not burden a soul beyond what it can bear",relevance:"Comfort in difficulty"},{surah:94,ayah:5,text:"For indeed, with hardship will be ease",relevance:"Promise of relief"},{surah:3,ayah:139,text:"Do not weaken and do not grieve",relevance:"Strength through faith"},{surah:13,ayah:28,text:"Verily, in the remembrance of Allah do hearts find rest",relevance:"Peace through dhikr"},{surah:65,ayah:3,text:"Whoever relies upon Allah, He is sufficient for him",relevance:"Trust in Allah"},{surah:39,ayah:53,text:"Do not despair of the mercy of Allah",relevance:"Allah's mercy encompasses all"}],
+  // Literal word search in a published translation. Never shows unrelated ayat as if they matched.
+  const searchVerses=async(raw)=>{
+    const word=raw.trim();if(!word)return;
+    const id=++searchId.current;
+    setSearchLd(true);setSearchErr(false);setSearchRes(null);
+    try{
+      const r=await fetch(`${API}/search/${encodeURIComponent(word)}/all/en.sahih`);
+      if(r.status!==404&&!r.ok)throw new Error(`Search failed: ${r.status}`);
+      const d=r.status===404?null:await r.json();
+      if(id!==searchId.current)return;
+      const all=d?.data?.matches||[];
+      setSearchRes({word,count:d?.data?.count??all.length,items:all.slice(0,50)});
+    }catch{if(id===searchId.current)setSearchErr(true)}
+    if(id===searchId.current)setSearchLd(false);
   };
-  const aiExplore=async()=>{if(!aiQuery.trim())return;setAiLd(true);setAiResults(null);try{const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:'You are a Quran verse finder. Return ONLY a JSON array: [{"surah":number,"ayah":number,"text":"brief translation","relevance":"why relevant"}]. 6-8 verses. No markdown.',messages:[{role:"user",content:`Find Quran verses about: ${aiQuery}`}]})});const d=await r.json();const tx=d.content?.[0]?.text||"";setAiResults(JSON.parse(tx.replace(/```json|```/g,"").trim()))}catch{setAiResults(AI_FALLBACK[aiQuery]||AI_FALLBACK["default"])}setAiLd(false)};
 
-  useEffect(()=>{chatRef.current?.scrollIntoView({behavior:"smooth"})},[msgs]);
-  const sendChat=async()=>{if(!chatIn.trim())return;const m=chatIn.trim();setChatIn("");setChatLd(true);setMsgs(p=>[...p,{t:"u",x:m}]);let res=null;try{const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:"You are an Islamic scholar assistant named Noor. ONLY answer about Islam, Quran, Hadith, Fiqh, Seerah, Islamic history, and Muslim practices. Cite Quran ayah numbers and Hadith (Sahih Bukhari/Muslim). If the question is not about Islam, politely say you only cover Islamic topics. Use **bold** for key terms. Be warm, accurate, and cite authentic Sunni sources. End with 📖 and the source reference.",messages:[{role:"user",content:m}]})});const d=await r.json();if(d.content?.[0]?.text)res=d.content[0].text}catch{}
-    if(!res){const lo=m.toLowerCase();for(const[kw,key]of Object.entries(CHAT_KEYS)){if(lo.includes(kw)){res=KB[key];break}}
-    if(!res){
-      const islamTerms=["islam","allah","quran","hadith","sunnah","prophet","mosque","masjid","salah","prayer","zakat","hajj","ramadan","eid","jannah","jahannam","angel","jinn","sharia","fiqh","tawhid","hijab","wudu","nikah","halal","haram","fard","dua","dhikr","surah","juz","tajweed","iman","tawbah","sabr","taqwa","seerah","sahabah","ummah","dawah","imam","sheikh","mufti","fatwa","ayah","verse","recit","memor","hifz","arabic","muslim","mosque","mecca","medina","kabah","arafat","umrah","quraysh","companion","khilaf","caliph","sunni","hanafi","shafi","maliki","hanbali","bukhari","muslim","tirmidhi","ibn","tafsir","scholar"];
-      const isIslamic=islamTerms.some(t=>lo.includes(t));
-      if(isIslamic){res="That\u2019s a wonderful question about Islam! While I have detailed answers on many topics (try tapping the topic buttons above), for this specific question I\u2019d recommend:\n\n\uD83D\uDCDA **Authentic Sources:**\n\u2022 Sahih Al-Bukhari & Sahih Muslim\n\u2022 Tafsir Ibn Kathir\n\u2022 Riyad us-Saliheen\n\n\uD83D\uDC68\u200D\uD83C\uDFEB Or consult a qualified **Islamic scholar** in your area.\n\nAsk me about: Five Pillars, Prayer, Quran, Prophets, Ramadan, Hajj, Wudu, Zakat, Du\u2019as, Jannah, Marriage, Tawhid, Hijab, Halal/Haram, and more! \uD83C\uDF19"}
-      else{res="Assalamu Alaikum! \uD83C\uDF19 I\u2019m **Noor**, your Islamic knowledge assistant.\n\nI answer questions about **Islam, the Quran, Hadith, and Islamic teachings** from authentic sources.\n\n**Topics I cover:**\n\u2022 Quran \u2014 Surahs, meanings, Tafsir\n\u2022 Hadith \u2014 Sahih collections\n\u2022 Five Pillars \u2014 Shahādah, Prayer, Zakat, Fasting, Hajj\n\u2022 Faith \u2014 Six Articles of Iman\n\u2022 Prophets \u2014 All 25 named in the Quran\n\u2022 Daily Life \u2014 Du\u2019as, Wudu, Halal/Haram, Marriage\n\u2022 History \u2014 Seerah of Prophet Muhammad \uFDFA\n\u2022 Beliefs \u2014 Tawhid, Angels, Jannah, Day of Judgment\n\nTap any topic button above or ask me anything! \uD83D\uDCDA"}
-    }}setChatLd(false);setMsgs(p=>[...p,{t:"b",x:res}])};
 
   const saveNote=(key)=>{if(noteText.trim())setJournal(p=>({...p,[key]:noteText.trim()}));else{const j={...journal};delete j[key];setJournal(j)}setEditingNote(null);setNoteText("")};
 
@@ -824,13 +796,11 @@ export default function NoorApp() {
         {tr2&&<div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:13.5,lineHeight:1.8,color:T.trColor,marginBottom:12,paddingTop:6,borderTop:`1px dashed ${T.bd}`,opacity:.8}}><span style={{fontSize:8.5,color:DARK.el,fontWeight:600}}>{lang2?.f} </span>{tr2}</div>}
         <div style={{display:"flex",gap:5,alignItems:"center",flexWrap:"wrap"}}>
           <button onClick={()=>playV(v)} style={{width:32,height:32,borderRadius:"50%",border:"none",background:`linear-gradient(135deg,${DARK.em},${DARK.el})`,color:"white",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}>{isP?IC.pause:IC.play}</button>
-          <button onClick={()=>setShowTaf(p=>({...p,[k]:!p[k]}))} style={btn(showTaf[k])}>{IC.layers} Tafseer</button>
           <button onClick={()=>setBm(p=>p.includes(k)?p.filter(b=>b!==k):[...p,k])} style={btn(isB)}>{IC.bm}</button>
           <button onClick={()=>{setEditingNote(editingNote===k?null:k);setNoteText(journal[k]||"")}} style={btn(editingNote===k||hasN)}>{IC.pen}</button>
           <button onClick={()=>navigator.clipboard?.writeText(`${v.ar}\n${tr}\n— ${surah.e} ${v.num}`)} style={btn(false)}>Copy</button>
         </div>
         {isP&&<div style={{marginTop:8,padding:"5px 9px",background:`${DARK.em}11`,borderRadius:5,fontSize:10.5,color:DARK.el,display:"flex",alignItems:"center",gap:5}}>{IC.hp} {rec.f} {rec.n}<span style={{marginLeft:"auto",fontSize:9.5,color:T.tx3}}>{ft(prog)}/{ft(dur)}</span></div>}
-        {showTaf[k]&&<TafPanel sn={surah.n} vn={v.num} T={T}/>}
         {editingNote===k&&<div style={{marginTop:10,padding:10,background:`${T.g}08`,border:`1px solid ${T.g}1A`,borderRadius:8}}>
           <textarea value={noteText} onChange={e=>setNoteText(e.target.value)} placeholder="Your reflection..." style={{width:"100%",minHeight:70,padding:8,background:T.bg2,border:`1px solid ${T.bd}`,borderRadius:6,color:T.tx,fontFamily:"'Cormorant Garamond'",fontSize:13,outline:"none",resize:"vertical",lineHeight:1.7}}/>
           <div style={{display:"flex",gap:5,marginTop:6}}><button onClick={()=>saveNote(k)} style={{...btn(true),background:DARK.em,color:"white",borderColor:DARK.em}}>Save</button><button onClick={()=>{setEditingNote(null)}} style={btn(false)}>Cancel</button></div>
@@ -849,17 +819,22 @@ export default function NoorApp() {
     {tab==="explore"&&!surah&&<div className="fi">
       <div style={{...crd,borderRadius:16,padding:24,marginBottom:18,textAlign:"center"}}>
         <div style={{fontSize:24,marginBottom:4}}>{IC.sparkle}</div>
-        <h2 style={{fontFamily:"'Cormorant Garamond'",fontSize:22,color:T.g,marginBottom:4}}>AI Verse Explorer</h2>
-        <p style={{fontSize:11,color:T.tx3}}>Ask any theme and AI finds relevant Quran verses</p>
+        <h2 style={{fontFamily:"'Cormorant Garamond'",fontSize:22,color:T.g,marginBottom:4}}>Search the Quran</h2>
+        <p style={{fontSize:12,color:T.tx3}}>Finds ayat containing your word in the Saheeh International English translation</p>
       </div>
-      <div style={{display:"flex",gap:7,marginBottom:18}}>
-        <input value={aiQuery} onChange={e=>setAiQuery(e.target.value)} onKeyDown={e=>e.key==="Enter"&&aiExplore()} placeholder="e.g. patience, forgiveness, gratitude..." style={{flex:1,padding:"12px 14px",background:T.cardBg,border:`1px solid ${T.bd}`,borderRadius:11,color:T.tx,fontFamily:"'Manrope'",fontSize:12.5,outline:"none"}}/>
-        <button onClick={aiExplore} style={{padding:"0 18px",borderRadius:11,border:"none",background:`linear-gradient(135deg,${DARK.em},${DARK.el})`,color:"white",cursor:"pointer",fontFamily:"'Manrope'",fontSize:11,fontWeight:600,opacity:aiLd?.6:1}}>{aiLd?"...":"Find"}</button>
-      </div>
+      <form onSubmit={e=>{e.preventDefault();searchVerses(searchQ)}} style={{display:"flex",gap:7,marginBottom:18}}>
+        <input value={searchQ} onChange={e=>setSearchQ(e.target.value)} aria-label="Word to search for" placeholder="e.g. patience, mercy, gratitude" style={{flex:1,minWidth:0,padding:"12px 14px",background:T.cardBg,border:`1px solid ${T.bd}`,borderRadius:11,color:T.tx,fontFamily:"'Manrope'",fontSize:12.5,outline:"none"}}/>
+        <button type="submit" disabled={searchLd} style={{padding:"0 18px",borderRadius:11,border:"none",background:`linear-gradient(135deg,${DARK.em},${DARK.el})`,color:"white",cursor:"pointer",fontFamily:"'Manrope'",fontSize:11,fontWeight:600,opacity:searchLd?.6:1}}>{searchLd?"...":"Find"}</button>
+      </form>
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(min(150px,45%),1fr))",gap:7,marginBottom:18}}>
-        {THEMES.map(t=><div key={t.id} onClick={()=>setAiQuery(t.name)} style={{...crd,padding:12,cursor:"pointer",textAlign:"center"}}><div style={{fontSize:20,marginBottom:3}}>{t.icon}</div><div style={{fontSize:10.5,fontWeight:600,color:T.tx}}>{t.name}</div><div style={{fontSize:8.5,color:T.tx3}}>{t.cnt}+ ayat</div></div>)}
+        {THEMES.map(t=><button key={t.id} onClick={()=>{setSearchQ(t.word);searchVerses(t.word)}} style={{...crd,padding:12,cursor:"pointer",textAlign:"center",fontFamily:"'Manrope'"}}><div style={{fontSize:20,marginBottom:3}}>{t.icon}</div><div style={{fontSize:10.5,fontWeight:600,color:T.tx}}>{t.name}</div></button>)}
       </div>
-      {aiResults&&<div>{aiResults.map((r,i)=><div key={i} onClick={()=>{const s=SU.find(x=>x.n===r.surah);if(s)openSurah(s)}} style={{...crd,marginBottom:7,padding:14,cursor:"pointer"}}><div style={{fontSize:10.5,color:T.g,fontWeight:600,marginBottom:4}}>{SU[r.surah-1]?.e} {r.ayah}</div><div style={{fontFamily:"'Cormorant Garamond'",fontSize:13,color:T.tx,lineHeight:1.7,marginBottom:4}}>"{r.text}"</div><div style={{fontSize:9.5,color:T.tx3,fontStyle:"italic"}}>{r.relevance}</div></div>)}</div>}
+      <div aria-live="polite">
+        {searchErr&&<p style={{textAlign:"center",padding:18,fontSize:13,color:T.tx2}}>Search isn't available right now. Please check your connection and try again.</p>}
+        {searchRes&&searchRes.items.length===0&&<p style={{textAlign:"center",padding:18,fontSize:13,color:T.tx2}}>No ayat found with "{searchRes.word}". Try a single English word.</p>}
+        {searchRes&&searchRes.items.length>0&&<p style={{fontSize:12,color:T.tx3,marginBottom:10}}>{searchRes.count} ayat contain "{searchRes.word}"{searchRes.count>searchRes.items.length?`. Showing the first ${searchRes.items.length}.`:""}</p>}
+        {searchRes&&searchRes.items.map(r=><div key={r.number} onClick={()=>openSurah(SU[r.surah.number-1])} style={{...crd,marginBottom:7,padding:14,cursor:"pointer"}}><div style={{fontSize:11,color:T.g,fontWeight:600,marginBottom:4}}>{SU[r.surah.number-1]?.e} {r.surah.number}:{r.numberInSurah}</div><div style={{fontFamily:"'Cormorant Garamond'",fontSize:14,color:T.tx,lineHeight:1.7}}>{r.text}</div></div>)}
+      </div>
     </div>}
 
     {/* ═══ MOOD ═══ */}
@@ -892,21 +867,13 @@ export default function NoorApp() {
       </div>
     </div>}
 
-    {/* ═══ CHAT ═══ */}
-    {tab==="chat"&&!surah&&<div className="fi" style={{maxWidth:800,margin:"0 auto",height:"calc(100vh - 150px)",display:"flex",flexDirection:"column"}}>
-      <div style={{...crd,borderRadius:16,padding:22,marginBottom:12,textAlign:"center"}}><h2 style={{fontFamily:"'Amiri Quran'",fontSize:22,color:T.g,marginBottom:3}}>🌙 AI Islamic Scholar</h2><p style={{fontSize:11,color:T.tx3}}>Quran · Hadith · Classical Scholars</p></div>
-      <div style={{display:"flex",gap:5,flexWrap:"wrap",marginBottom:8}}>
-        {["Five Pillars","Wudu","Ramadan","Prophets","Tawhid","Zakat"].map(s=><button key={s} onClick={()=>setChatIn(s)} style={btn(false)}>{s}</button>)}
-      </div>
-      <div style={{flex:1,overflowY:"auto",display:"flex",flexDirection:"column",gap:9,padding:"3px 0"}}>
-        {msgs.length===0&&<div style={{textAlign:"center",padding:28,color:T.tx3,fontSize:11.5}}>Ask about Islam...</div>}
-        {msgs.map((m,i)=><div key={i} style={{maxWidth:"85%",padding:"11px 15px",borderRadius:13,fontSize:12.5,lineHeight:1.8,whiteSpace:"pre-wrap",alignSelf:m.t==="u"?"flex-end":"flex-start",background:m.t==="u"?`linear-gradient(135deg,${DARK.em},${DARK.ed})`:T.cardBg,border:m.t==="b"?`1px solid ${T.bd}`:"none",color:m.t==="u"?"#E8E2D0":T.tx2,borderBottomRightRadius:m.t==="u"?3:13,borderBottomLeftRadius:m.t==="b"?3:13}} dangerouslySetInnerHTML={{__html:m.x.replace(/\*\*(.*?)\*\*/g,`<strong style="color:${T.g}">$1</strong>`)}}/>)}
-        {chatLd&&<div style={{alignSelf:"flex-start",padding:11,borderRadius:13,background:T.cardBg,border:`1px solid ${T.bd}`}}><div style={{display:"flex",gap:3}}>{[0,1,2].map(i=><div key={i} style={{width:5,height:5,background:T.g,borderRadius:"50%",animation:`pulse 1s infinite ${i*.2}s`}}/>)}</div></div>}
-        <div ref={chatRef}/>
-      </div>
-      <div style={{display:"flex",gap:7,padding:"8px 0",borderTop:`1px solid ${T.bd}`,marginTop:5}}>
-        <input value={chatIn} onChange={e=>setChatIn(e.target.value)} onKeyDown={e=>e.key==="Enter"&&sendChat()} placeholder="Ask about Islam..." style={{flex:1,padding:"11px 14px",background:T.cardBg,border:`1px solid ${T.bd}`,borderRadius:11,color:T.tx,fontFamily:"'Manrope'",fontSize:12.5,outline:"none"}}/>
-        <button onClick={sendChat} style={{width:42,height:42,borderRadius:11,border:"none",background:`linear-gradient(135deg,${DARK.em},${DARK.el})`,color:"white",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}>{IC.send}</button>
+    {/* ═══ ASK (paused until answers come from verified, scholar-reviewed sources) ═══ */}
+    {tab==="chat"&&!surah&&<div className="fi" style={{maxWidth:640,margin:"0 auto"}}>
+      <div style={{...crd,borderRadius:16,padding:28,textAlign:"center"}}>
+        <h2 style={{fontFamily:"'Cormorant Garamond'",fontSize:24,color:T.g,marginBottom:10}}>Questions are paused</h2>
+        <p style={{fontSize:14,color:T.tx2,lineHeight:1.8,marginBottom:10}}>We are rebuilding this feature so that every answer comes from a verified source and is checked by scholars.</p>
+        <p style={{fontSize:14,color:T.tx2,lineHeight:1.8,marginBottom:18}}>Until then, please take questions about Islam to a qualified scholar or your local imam.</p>
+        <button onClick={()=>setTab("explore")} style={{...btn(true),fontSize:13,padding:"10px 18px"}}>Search the Quran</button>
       </div>
     </div>}
 
@@ -924,22 +891,3 @@ export default function NoorApp() {
   </div>);
 }
 
-function TafPanel({sn,vn,T}){
-  const[tx,setTx]=useState("");const[ld,setLd]=useState(true);
-  const[tafLang,setTafLang]=useState("en");
-  const TAF_EDITIONS={"en":"en.ibn-kathir","ar":"ar.ibn-kathir","ur":"ur.ibn-kathir"};
-  const TAF_LABELS={"en":"English","ar":"العربية","ur":"اردو"};
-  useEffect(()=>{setLd(true);setTx("");(async()=>{try{const ed=TAF_EDITIONS[tafLang]||"en.ibn-kathir";const r=await fetch(`https://api.alquran.cloud/v1/ayah/${sn}:${vn}/${ed}`);const d=await r.json();setTx(d.code===200&&d.data?.text?d.data.text:"Tafsir not available for this language.")}catch{setTx("Unable to load tafsir. Please check your connection.")}setLd(false)})()},[sn,vn,tafLang]);
-  return(<div style={{marginTop:10,padding:12,background:`${T.g}06`,border:`1px solid ${T.g}12`,borderRadius:8}}>
-    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
-      <div style={{fontSize:9.5,fontWeight:600,color:T.g,textTransform:"uppercase",letterSpacing:1}}>📖 Tafsir Ibn Kathir</div>
-      <div style={{display:"flex",gap:3}}>
-        {Object.entries(TAF_LABELS).map(([k,v])=>(
-          <button key={k} onClick={()=>setTafLang(k)} style={{padding:"2px 8px",borderRadius:4,border:`1px solid ${tafLang===k?T.g:T.bd}`,background:tafLang===k?`${T.g}18`:"transparent",color:tafLang===k?T.g:T.tx3,fontSize:9,fontFamily:"'Manrope'",cursor:"pointer",fontWeight:600}}>{v}</button>
-        ))}
-      </div>
-    </div>
-    {ld?<div style={{display:"flex",gap:3}}>{[0,1,2].map(i=><div key={i} style={{width:4,height:4,background:T.g,borderRadius:"50%",animation:`pulse 1s infinite ${i*.2}s`}}/>)}</div>
-    :<div style={{fontFamily:tafLang==="ar"||tafLang==="ur"?"'Amiri Quran','Noto Naskh Arabic',serif":"'Cormorant Garamond',serif",fontSize:tafLang==="ar"||tafLang==="ur"?14:12.5,lineHeight:1.9,color:T.tx2,direction:tafLang==="ar"||tafLang==="ur"?"rtl":"ltr"}}>{tx}</div>}
-  </div>);
-}

@@ -1,78 +1,64 @@
-// Vercel Serverless Proxy for Quran Foundation API
-// Bypasses CORS by making server-to-server calls
+// Server-side proxy for Mushaf page data from Quran Foundation.
+// Credentials come only from Vercel environment variables. Never put them in code.
 
-const QF_ID = "c161e402-186c-4bfa-bcfe-69648b0f23eb";
-const QF_SECRET = "F07DqaNB6KyqqFUCiI4lFbFSC-";
-const QF_AUTH = "https://oauth2.quran.foundation";
-const QF_API = "https://api.quran.com/api/v4";
+const AUTH_URL = "https://oauth2.quran.foundation/oauth2/token";
+const API_URL = "https://api.quran.com/api/v4";
 
 let cachedToken = null;
 let tokenExpiry = 0;
 
-async function getToken() {
-  if (cachedToken && Date.now() < tokenExpiry) return cachedToken;
-  
-  const res = await fetch(`${QF_AUTH}/oauth2/token`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      "Authorization": "Basic " + Buffer.from(`${QF_ID}:${QF_SECRET}`).toString("base64"),
-    },
-    body: "grant_type=client_credentials&scope=content",
-  });
-  
-  const text = await res.text();
-  let data;
-  try { data = JSON.parse(text); } catch { throw new Error(`Token response not JSON: ${res.status} ${text.substring(0, 200)}`); }
-  
-  if (data.access_token) {
+async function authHeaders() {
+  const id = process.env.QF_CLIENT_ID;
+  const secret = process.env.QF_CLIENT_SECRET;
+  if (!id || !secret) return {};
+
+  if (!cachedToken || Date.now() >= tokenExpiry) {
+    const res = await fetch(AUTH_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        Authorization: "Basic " + Buffer.from(`${id}:${secret}`).toString("base64"),
+      },
+      body: "grant_type=client_credentials&scope=content",
+    });
+    if (!res.ok) throw new Error(`Token request failed: ${res.status}`);
+    const data = await res.json();
+    if (!data.access_token) throw new Error("Token response had no access token");
     cachedToken = data.access_token;
     tokenExpiry = Date.now() + (data.expires_in || 3600) * 1000 - 60000;
-    return cachedToken;
   }
-  throw new Error(`Token failed: ${res.status} ${text.substring(0, 300)}`);
+  return { "x-auth-token": cachedToken, "x-client-id": id };
 }
 
 export default async function handler(req, res) {
-  // CORS headers
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  
-  if (req.method === "OPTIONS") return res.status(200).end();
-  
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  const page = Number(req.query.page);
+  if (!Number.isInteger(page) || page < 1 || page > 604) {
+    return res.status(400).json({ error: "page must be a whole number from 1 to 604" });
+  }
+
   try {
-    const { page } = req.query;
-    if (!page) return res.status(400).json({ error: "page parameter required" });
-    
-    const token = await getToken();
-    
-    // Try mushaf=1 (KFGQPC Hafs) first, then mushaf=2 if it fails
-    let data = null;
-    for (const mushafId of [1, 2]) {
+    const headers = await authHeaders();
+    for (const mushaf of [1, 2]) {
       const apiRes = await fetch(
-        `${QF_API}/verses/by_page/${page}?words=true&word_fields=code_v2,v2_page,line_number,char_type_name&per_page=50&mushaf=${mushafId}`,
-        {
-          headers: {
-            "x-auth-token": token,
-            "x-client-id": QF_ID,
-          },
-        }
+        `${API_URL}/verses/by_page/${page}?words=true&word_fields=code_v2,v2_page,line_number,char_type_name&per_page=50&mushaf=${mushaf}`,
+        { headers }
       );
-      
-      const d = await apiRes.json();
-      if (d.verses && d.verses.length > 0) {
-        data = d;
-        break;
+      if (!apiRes.ok) continue;
+      const data = await apiRes.json();
+      if (data.verses?.length) {
+        // One day, well inside Quran Foundation's 7-day caching limit.
+        res.setHeader("Cache-Control", "public, s-maxage=86400");
+        return res.status(200).json(data);
       }
     }
-    
-    if (data) {
-      res.status(200).json(data);
-    } else {
-      res.status(404).json({ error: "No data for this page in pre-production API", page });
-    }
+    return res.status(502).json({ error: "Mushaf page is not available right now" });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error("Mushaf proxy error:", err.message);
+    return res.status(502).json({ error: "Mushaf page is not available right now" });
   }
 }
