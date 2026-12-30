@@ -33,9 +33,10 @@ export function Sheet({ title, onClose, children }) {
   close.current = onClose;
   useEffect(() => {
     const d = ref.current;
+    const before = document.activeElement;
     d.showModal();
     document.body.classList.add("no-scroll");
-    return () => { document.body.classList.remove("no-scroll"); };
+    return () => { document.body.classList.remove("no-scroll"); if (before && before.focus) before.focus({ preventScroll: true }); };
   }, []);
   return (
     <dialog ref={ref} className="sheet" aria-label={title}

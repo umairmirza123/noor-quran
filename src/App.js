@@ -154,7 +154,7 @@ export default function App() {
   if (!welcomed) return <Welcome onDone={() => setWelcomed(true)} />;
   return (
     <div className={recitation.key ? "app has-player" : "app"}>
-      <button className="round settings-button" onClick={() => setSheet("settings")} aria-label="Settings"><Icon name="settings" /></button>
+      {screen !== "quran" || (a !== "surah" && a !== "page") ? <button className="round settings-button" onClick={() => setSheet("settings")} aria-label="Settings"><Icon name="settings" /></button> : null}
       <main key={a === "surah" || a === "page" ? "reader" : screen}>
         {a === "page" && page ? <PageReader page={page} {...shared} />
           : a === "surah" && n ? (wantsMushaf ? null : surahReader(false))
