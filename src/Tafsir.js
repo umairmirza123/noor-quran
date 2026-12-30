@@ -17,7 +17,15 @@ function rangeName(first, last, surahs) {
 
 const quoteLabel = (b, surahs) => {
   if (!b.refs) return "Quran";
-  const name = rangeName(b.refs[0], b.refs[b.refs.length - 1], surahs);
+  // One name per run of neighbouring ayat, e.g. "Al-An'am 162–163, Al-Hajj 34".
+  const runs = [];
+  for (const key of b.refs) {
+    const [s, a] = key.split(":").map(Number);
+    const run = runs[runs.length - 1];
+    if (run && run.s === s && run.a + 1 === a) Object.assign(run, { a, last: key });
+    else runs.push({ s, a, first: key, last: key });
+  }
+  const name = runs.map((r) => rangeName(r.first, r.last, surahs)).join(", ");
   return b.part ? `${name}, part` : name;
 };
 
