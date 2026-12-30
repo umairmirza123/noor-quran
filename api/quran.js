@@ -2,9 +2,11 @@
 //   ?page=1..604      one printed Mushaf page
 //   ?surah=1..114     a whole surah
 //   ?ayahs=2:255,3:8  up to 10 single ayat
+//   ?tafsir=2:255     the Ibn Kathir (abridged) passage that explains an ayah
 // Credentials are optional and come only from Vercel environment variables.
 const { buildPage, buildSurah, cleanVerse } = require("../lib/mushaf");
 const { AYAH_COUNTS } = require("../lib/quran-meta");
+const { PASSAGE, parseTafsir, buildLookup, findQuote } = require("../lib/tafsir");
 
 const AUTH_URL = "https://oauth2.quran.foundation/oauth2/token";
 const API_URL = "https://api.quran.com/api/v4";
@@ -75,6 +77,51 @@ async function getAyahs(keys, headers) {
   return { verses };
 }
 
+// Quotations in the tafsir can come from anywhere in the Quran, so this keeps the whole
+// verified text in memory for a day.
+const DAY = 86400000;
+let lookup = null;
+let lookupExpiry = 0;
+
+function getLookup(headers) {
+  if (lookup && Date.now() < lookupExpiry) return lookup;
+  lookupExpiry = Date.now() + DAY;
+  lookup = (async () => {
+    const calls = AYAH_COUNTS.flatMap((n, i) =>
+      Array.from({ length: Math.ceil(n / 50) }, (_, p) => `/verses/by_chapter/${i + 1}?${TEXT_FIELDS}&per_page=50&page=${p + 1}`));
+    const verses = {};
+    await Promise.all(Array.from({ length: 16 }, async () => {
+      while (calls.length) {
+        for (const v of (await get(calls.pop(), headers)).verses) {
+          const c = cleanVerse(v);
+          verses[c.key] = c.text;
+        }
+      }
+    }));
+    return buildLookup(verses);
+  })();
+  lookup.catch(() => { lookup = null; });
+  return lookup;
+}
+
+async function getTafsir(key, headers) {
+  const { first, last } = PASSAGE[key];
+  const [quran, { tafsir }] = await Promise.all([
+    getLookup(headers),
+    get(`/tafsirs/169/by_ayah/${key}`, headers),
+  ]);
+  // The source names the passage's first ayat; it must be the passage we expect.
+  if (!tafsir || tafsir.resource_id !== 169 || !tafsir.text || Object.keys(tafsir.verses)[0] !== first) {
+    throw new Error("Tafsir passage mismatch");
+  }
+  const blocks = parseTafsir(tafsir.text).map((b) => {
+    if (b.type !== "quran") return b;
+    const lines = findQuote(b.raw, first, quran);
+    return lines ? { type: "quran", lines: lines.map((l) => l.words.join(" ")) } : { type: "omitted" };
+  });
+  return { first, last, blocks };
+}
+
 const inRange = (value, max) => /^\d{1,3}$/.test(value) && +value >= 1 && +value <= max;
 const validKey = (k) => {
   const m = /^(\d{1,3}):(\d{1,3})$/.exec(k);
@@ -87,7 +134,7 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const { page, surah, ayahs } = req.query;
+  const { page, surah, ayahs, tafsir } = req.query;
   let load;
   if (typeof page === "string" && inRange(page, 604)) load = (h) => getPage(+page, h);
   else if (typeof surah === "string" && inRange(surah, 114)) load = (h) => getSurah(+surah, h);
@@ -95,7 +142,8 @@ module.exports = async function handler(req, res) {
     const keys = ayahs.split(",");
     if (keys.length <= 10 && keys.every(validKey)) load = (h) => getAyahs(keys, h);
   }
-  if (!load) return res.status(400).json({ error: "Use page=1-604, surah=1-114 or ayahs=2:255" });
+  else if (typeof tafsir === "string" && validKey(tafsir)) load = (h) => getTafsir(tafsir, h);
+  if (!load) return res.status(400).json({ error: "Use page=1-604, surah=1-114, ayahs=2:255 or tafsir=2:255" });
 
   try {
     const data = await load(await authHeaders());

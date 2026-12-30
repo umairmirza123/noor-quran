@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import MushafPage from "./MushafPage";
+import Tafsir from "./Tafsir";
 
 /* ═══════════════════════════════════════════════════════════════
    نُــــور — THE QURAN REIMAGINED
@@ -131,7 +132,7 @@ export default function NoorApp() {
   const [surah,setSurah]=useState(null);
   const [q,setQ]=useState("");const [filter,setFilter]=useState("all");const [juz,setJuz]=useState(0);
   const [lang,setLang]=useState(LNG[0]);const [lang2,setLang2]=useState(null);
-  const [rec,setRec]=useState(REC[0]);
+  const [rec,setRec]=useState(REC[0]);const [tafsirFor,setTafsirFor]=useState(null);
   const [bm,setBm]=useState(()=>{try{return JSON.parse(localStorage?.getItem?.("noor_bm")||"[]")}catch{return[]}});
   const [vrs,setVrs]=useState([]);const [trVrs,setTrVrs]=useState([]);const [trVrs2,setTrVrs2]=useState([]);
   const [ld,setLd]=useState(false);
@@ -184,7 +185,7 @@ export default function NoorApp() {
   const [fetchErr,setFetchErr]=useState(false);
 
   const openId=useRef(0);
-  const openSurah=async(s)=>{const id=++openId.current;stopA();setLd(true);setFetchErr(false);setVrs([]);setTrVrs([]);setTrVrs2([]);setSurah(s);setTab("read");setMushafPage(SURAH_PAGES[s.n]||1);window.scrollTo(0,0);
+  const openSurah=async(s)=>{const id=++openId.current;stopA();setLd(true);setFetchErr(false);setVrs([]);setTrVrs([]);setTrVrs2([]);setTafsirFor(null);setSurah(s);setTab("read");setMushafPage(SURAH_PAGES[s.n]||1);window.scrollTo(0,0);
     try{
       const ar=await quranApi(`surah=${s.n}`);
       if(id!==openId.current)return;
@@ -595,7 +596,9 @@ export default function NoorApp() {
           <button onClick={()=>setBm(p=>p.includes(k)?p.filter(b=>b!==k):[...p,k])} style={btn(isB)}>{IC.bm}</button>
           <button onClick={()=>{setEditingNote(editingNote===k?null:k);setNoteText(journal[k]||"")}} style={btn(editingNote===k||hasN)}>{IC.pen}</button>
           <button onClick={()=>navigator.clipboard?.writeText(`${v.plain}\n${tr}\n— ${surah.e} ${v.num}`)} style={btn(false)}>Copy</button>
+          <button onClick={()=>setTafsirFor(tafsirFor===k?null:k)} aria-expanded={tafsirFor===k} style={btn(tafsirFor===k)}>Tafsir</button>
         </div>
+        {tafsirFor===k&&<Tafsir ayah={k} load={quranApi} surahs={SU} T={T} btn={btn} quranFont={QURAN_FONT}/>}
         {isP&&<div style={{marginTop:8,padding:"5px 9px",background:`${DARK.em}11`,borderRadius:5,fontSize:10.5,color:DARK.el,display:"flex",alignItems:"center",gap:5}}>{IC.hp} {rec.f} {rec.n}<span style={{marginLeft:"auto",fontSize:9.5,color:T.tx3}}>{ft(prog)}/{ft(dur)}</span></div>}
         {editingNote===k&&<div style={{marginTop:10,padding:10,background:`${T.g}08`,border:`1px solid ${T.g}1A`,borderRadius:8}}>
           <textarea value={noteText} onChange={e=>setNoteText(e.target.value)} placeholder="Your reflection..." style={{width:"100%",minHeight:70,padding:8,background:T.bg2,border:`1px solid ${T.bd}`,borderRadius:6,color:T.tx,fontFamily:"'Cormorant Garamond'",fontSize:13,outline:"none",resize:"vertical",lineHeight:1.7}}/>

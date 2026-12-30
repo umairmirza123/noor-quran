@@ -10,7 +10,8 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
-    "verify:quran": "node tests/verify-quran.mjs"
+    "verify:quran": "node tests/verify-quran.mjs",
+    "verify:tafsir": "node tests/verify-tafsir.mjs"
   },
   "browserslist": {
     "production": [">0.2%", "not dead", "not op_mini all"],
