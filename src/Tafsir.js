@@ -9,11 +9,17 @@ const name = (key, surahs) => {
   return { s, a, e: surahs[s - 1].e };
 };
 
-function passageTitle({ first, last }, surahs) {
+function rangeName(first, last, surahs) {
   const f = name(first, surahs), l = name(last, surahs);
   if (first === last) return `${f.e} ${f.a}`;
   return f.s === l.s ? `${f.e} ${f.a}–${l.a}` : `${f.e} ${f.a} to ${l.e} ${l.a}`;
 }
+
+const quoteLabel = (b, surahs) => {
+  if (!b.refs) return "Quran";
+  const name = rangeName(b.refs[0], b.refs[b.refs.length - 1], surahs);
+  return b.part ? `${name}, part` : name;
+};
 
 function previewLength(blocks) {
   let chars = 0;
@@ -24,7 +30,7 @@ function previewLength(blocks) {
   return blocks.length;
 }
 
-export default function Tafsir({ ayah, load, surahs, T, btn, quranFont }) {
+export default function Tafsir({ ayah, load, translation, surahs, T, btn, quranFont }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -56,13 +62,29 @@ export default function Tafsir({ ayah, load, surahs, T, btn, quranFont }) {
     <section style={box} aria-label="Tafsir Ibn Kathir">
       <div style={{ fontSize: 13, fontWeight: 700, color: T.g }}>Tafsir Ibn Kathir (abridged)</div>
       <div style={{ fontSize: 11.5, color: T.tx2, marginBottom: 12 }}>
-        {data.first === data.last ? "On " : "One explanation for "}{passageTitle(data, surahs)}
+        {data.first === data.last ? "Explains " : "One explanation for "}{rangeName(data.first, data.last, surahs)}
+      </div>
+      <div style={{ padding: "10px 12px", background: `${T.g}10`, borderRadius: 8, marginBottom: 14 }}>
+        {data.ayat.map((v) => {
+          const tr = translation(v.key);
+          const current = v.key === ayah && data.ayat.length > 1;
+          return (
+            <div key={v.key} aria-current={current || undefined} style={{ padding: "4px 8px", margin: "0 -8px", borderRadius: 6, background: current ? `${T.g}18` : "transparent" }}>
+              <div lang="ar" style={{ ...arabic, fontFamily: quranFont, fontSize: 24, lineHeight: 2.1, color: T.arabicColor }}>{v.text}</div>
+              <div style={{ fontSize: 12.5, lineHeight: 1.65, color: T.tx2, marginBottom: 6 }}><b style={{ color: T.g }}>{v.key}</b>{tr && ` ${tr}`}</div>
+            </div>
+          );
+        })}
       </div>
       {blocks.map((b, i) => {
         if (b.type === "h") return <h3 key={i} style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 18, fontWeight: 700, lineHeight: 1.35, color: T.g, margin: "18px 0 8px" }}>{b.text}</h3>;
         if (b.type === "quran") return (
-          <div key={i} lang="ar" style={{ ...arabic, fontFamily: quranFont, fontSize: 23, lineHeight: 2.1, color: T.arabicColor, margin: "8px 0" }}>
-            {b.lines.map((line, j) => <div key={j}>{line}</div>)}
+          <div key={i} style={{ margin: "12px 0 8px", paddingRight: 12, borderRight: `2px solid ${b.here ? T.g : T.bd}` }}>
+            <div style={{ fontSize: 11, fontWeight: 600, textAlign: "right", color: b.here ? T.g : T.tx2 }}>{quoteLabel(b, surahs)}</div>
+            <div lang="ar" style={{ ...arabic, fontFamily: quranFont, fontSize: 23, lineHeight: 2.1, color: T.arabicColor }}>
+              {b.lines.map((line, j) => <div key={j}>{line}</div>)}
+            </div>
+            {b.corrected && <div style={{ fontSize: 11, lineHeight: 1.6, color: T.tx2 }}>Corrected: the source names and translates this surah, but printed the Arabic and number of Al-Baqarah 1–2.</div>}
           </div>
         );
         if (b.type === "hadith") return <div key={i} lang="ar" style={{ ...arabic, fontFamily: "'Noto Naskh Arabic',serif", fontSize: 17, lineHeight: 2, color: T.tx2, margin: "8px 0" }}>{b.text}</div>;

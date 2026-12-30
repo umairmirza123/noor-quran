@@ -598,7 +598,7 @@ export default function NoorApp() {
           <button onClick={()=>navigator.clipboard?.writeText(`${v.plain}\n${tr}\n— ${surah.e} ${v.num}`)} style={btn(false)}>Copy</button>
           <button onClick={()=>setTafsirFor(tafsirFor===k?null:k)} aria-expanded={tafsirFor===k} style={btn(tafsirFor===k)}>Tafsir</button>
         </div>
-        {tafsirFor===k&&<Tafsir ayah={k} load={quranApi} surahs={SU} T={T} btn={btn} quranFont={QURAN_FONT}/>}
+        {tafsirFor===k&&<Tafsir ayah={k} load={quranApi} translation={key=>{const[s,a]=key.split(":").map(Number);return s===surah.n?trVrs[a-1]?.text:""}} surahs={SU} T={T} btn={btn} quranFont={QURAN_FONT}/>}
         {isP&&<div style={{marginTop:8,padding:"5px 9px",background:`${DARK.em}11`,borderRadius:5,fontSize:10.5,color:DARK.el,display:"flex",alignItems:"center",gap:5}}>{IC.hp} {rec.f} {rec.n}<span style={{marginLeft:"auto",fontSize:9.5,color:T.tx3}}>{ft(prog)}/{ft(dur)}</span></div>}
         {editingNote===k&&<div style={{marginTop:10,padding:10,background:`${T.g}08`,border:`1px solid ${T.g}1A`,borderRadius:8}}>
           <textarea value={noteText} onChange={e=>setNoteText(e.target.value)} placeholder="Your reflection..." style={{width:"100%",minHeight:70,padding:8,background:T.bg2,border:`1px solid ${T.bd}`,borderRadius:6,color:T.tx,fontFamily:"'Cormorant Garamond'",fontSize:13,outline:"none",resize:"vertical",lineHeight:1.7}}/>

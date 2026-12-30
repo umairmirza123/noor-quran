@@ -39,12 +39,24 @@ const results = await each(ask, (k) => call({ tafsir: k }));
 const wrong = ask.filter((k, i) => results[i].first !== PASSAGE[k].first || results[i].last !== PASSAGE[k].last);
 check(`tafsir opens for all ${ask.length} ayat asked, in the right passage`, !wrong.length, wrong.slice(0, 5).join());
 
+const badTop = ask.filter((k, i) => {
+  const r = results[i], at = keys.indexOf(r.first), want = keys.slice(at, keys.indexOf(r.last) + 1);
+  return !want.includes(k) || r.ayat.map((v) => v.key).join() !== want.join() || r.ayat.some((v) => v.text.replace(/[\s\u00a0]+/g, " ") !== quran[v.key]);
+});
+check("every passage opens with its full ayat, including the one asked for", !badTop.length, badTop.slice(0, 5).join());
+
 const passages = results.filter((r, i) => r.first === ask[i]);
 check("1,895 passages", passages.length === 1895, passages.length);
 const blocks = passages.flatMap((p) => p.blocks.map((b) => ({ ...b, at: p.first })));
 const lines = blocks.filter((b) => b.type === "quran").flatMap((b) => b.lines.map((l) => ({ l, at: b.at })));
 const unknown = lines.filter(({ l }) => !l || !wholeText.includes(l));
 check(`all ${lines.length} lines of quoted Quran are in the verified text`, !unknown.length, unknown.slice(0, 5).map((x) => x.at).join());
+const badLabel = blocks.filter((b) => b.refs && !b.lines.every((l) => b.refs.some((k) => quran[k].includes(l.replace(/[\s\u00a0]+/g, " ")))));
+check("every quotation label names an ayah that contains those words", !badLabel.length, badLabel.slice(0, 5).map((b) => b.at).join());
+const badHere = blocks.filter((b) => b.refs && b.here !== b.refs.every((k) => PASSAGE[k].first === b.at));
+check("quotations from the explained ayat are told apart from others", !badHere.length, badHere.length);
+const fixed = blocks.filter((b) => b.corrected);
+check("the misprint at 2:2 is corrected to 32:1-2", fixed.length === 1 && fixed[0].at === "2:2" && fixed[0].refs.join() === "32:1,32:2", fixed.length);
 check("no source HTML or unmatched Arabic reaches the app",
   !blocks.some((b) => b.raw || (b.text && /<\/?[a-z][^>]*>|&[a-z]+;/i.test(b.text)) || (/^(p|h)$/.test(b.type) && /[\u0621-\u064a]/.test(b.text))));
 const noEnglish = passages.filter((p) => !p.blocks.some((b) => b.type === "p")).map((p) => p.first).join();
@@ -65,6 +77,7 @@ for (const p of passages) p.blocks.forEach((b, i) => {
 });
 check("quotations agree with the references the tafsir prints", refs > 2000 && agree / refs >= 0.97, `${agree} of ${refs}`);
 
+console.log(`  labels: ${blocks.filter((b) => b.here).length} from the ayah explained, ${blocks.filter((b) => b.refs && !b.here).length} from elsewhere, ${blocks.filter((b) => b.type === "quran" && !b.refs).length} unnamed`);
 const count = (t) => blocks.filter((b) => b.type === t).length;
 const shown = count("quran"), hidden = count("omitted");
 check("at least 95% of Arabic quotations can be shown", shown / (shown + hidden) >= 0.95, `${shown} shown, ${hidden} English only`);

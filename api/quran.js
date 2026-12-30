@@ -6,7 +6,7 @@
 // Credentials are optional and come only from Vercel environment variables.
 const { buildPage, buildSurah, cleanVerse } = require("../lib/mushaf");
 const { AYAH_COUNTS } = require("../lib/quran-meta");
-const { PASSAGE, parseTafsir, buildLookup, findQuote } = require("../lib/tafsir");
+const { PASSAGE, parseTafsir, buildLookup, findQuote, passageAyat } = require("../lib/tafsir");
 
 const AUTH_URL = "https://oauth2.quran.foundation/oauth2/token";
 const API_URL = "https://api.quran.com/api/v4";
@@ -114,12 +114,11 @@ async function getTafsir(key, headers) {
   if (!tafsir || tafsir.resource_id !== 169 || !tafsir.text || Object.keys(tafsir.verses)[0] !== first) {
     throw new Error("Tafsir passage mismatch");
   }
-  const blocks = parseTafsir(tafsir.text).map((b) => {
-    if (b.type !== "quran") return b;
-    const lines = findQuote(b.raw, first, quran);
-    return lines ? { type: "quran", lines: lines.map((l) => l.words.join(" ")) } : { type: "omitted" };
-  });
-  return { first, last, blocks };
+  const parsed = parseTafsir(tafsir.text);
+  const blocks = parsed.map((b, i) => (b.type === "quran"
+    ? findQuote(b.raw, first, quran, parsed[i + 1] && parsed[i + 1].text) || { type: "omitted" }
+    : b));
+  return { first, last, ayat: passageAyat(PASSAGE[key], quran.verses), blocks };
 }
 
 const inRange = (value, max) => /^\d{1,3}$/.test(value) && +value >= 1 && +value <= max;
