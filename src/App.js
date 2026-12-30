@@ -131,7 +131,7 @@ export default function NoorApp() {
   const [surah,setSurah]=useState(null);
   const [q,setQ]=useState("");const [filter,setFilter]=useState("all");const [juz,setJuz]=useState(0);
   const [lang,setLang]=useState(LNG[0]);const [lang2,setLang2]=useState(null);
-  const [rec,setRec]=useState(REC[0]);const [showTlit,setShowTlit]=useState(true);
+  const [rec,setRec]=useState(REC[0]);
   const [bm,setBm]=useState(()=>{try{return JSON.parse(localStorage?.getItem?.("noor_bm")||"[]")}catch{return[]}});
   const [vrs,setVrs]=useState([]);const [trVrs,setTrVrs]=useState([]);const [trVrs2,setTrVrs2]=useState([]);
   const [ld,setLd]=useState(false);
@@ -185,12 +185,10 @@ export default function NoorApp() {
 
   const openId=useRef(0);
   const openSurah=async(s)=>{const id=++openId.current;stopA();setLd(true);setFetchErr(false);setVrs([]);setTrVrs([]);setTrVrs2([]);setSurah(s);setTab("read");setMushafPage(SURAH_PAGES[s.n]||1);window.scrollTo(0,0);
-    // Translations and transliteration are optional: the Quran text never waits on them.
-    const edition=async(ed)=>{try{const d=await(await fetch(`${API}/surah/${s.n}/${ed}`)).json();const a=d.data?.ayahs||[];return d.code===200&&a.length===s.v?a:[]}catch{return[]}};
     try{
-      const[ar,tl]=await Promise.all([quranApi(`surah=${s.n}`),edition("en.transliteration")]);
+      const ar=await quranApi(`surah=${s.n}`);
       if(id!==openId.current)return;
-      setVrs(ar.verses.map((x,i)=>({num:x.num,ar:x.text,plain:x.plain,tl:tl[i]?.text||"",jz:x.juz,sj:x.sajdah})));
+      setVrs(ar.verses.map(x=>({num:x.num,ar:x.text,plain:x.plain,jz:x.juz,sj:x.sajdah})));
       if(!readSurahs.includes(s.n))setReadSurahs(p=>[...p,s.n]);
     }catch(e){if(id!==openId.current)return;setFetchErr(true)}
     setLd(false);
@@ -541,7 +539,6 @@ export default function NoorApp() {
         <div style={{display:"flex",alignItems:"center",gap:4}}><span style={{color:T.tx3}}>{IC.hp}</span>
           <select value={rec.id} onChange={e=>setRec(REC.find(r=>r.id===e.target.value))} style={sel}>{REC.map(r=><option key={r.id} value={r.id}>{r.f} {r.n}</option>)}</select></div>
         {readMode==="study"&&<div style={{marginLeft:"auto",display:"flex",gap:5}}>
-          <button onClick={()=>setShowTlit(!showTlit)} style={btn(showTlit)}>Translit</button>
           <button onClick={()=>setHifzMode(!hifzMode)} style={{...btn(hifzMode),borderColor:hifzMode?"#FF9800":T.bd}}>{IC.brain} Hifz</button>
         </div>}
       </div>}
@@ -572,8 +569,6 @@ export default function NoorApp() {
               <div style={{flex:1,minWidth:0}}>
                 <div style={{fontFamily:QURAN_FONT,fontSize:"clamp(23px,5.6vw,30px)",lineHeight:2.2,
                   direction:"rtl",textAlign:"right",color:T.arabicColor,marginBottom:8,overflowWrap:"anywhere"}}>{arText}</div>
-                {showTlit&&v.tl&&<div style={{fontFamily:"'Cormorant Garamond',serif",fontStyle:"italic",
-                  fontSize:12.5,color:T.g,marginBottom:5,lineHeight:1.6,opacity:.8}}>{v.tl}</div>}
                 {tr&&<div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:13,lineHeight:1.7,
                   color:T.trColor}}>{tr}</div>}
               </div>
@@ -593,7 +588,6 @@ export default function NoorApp() {
           {words.map((w,wi)=>{const h=hiddenWords[`${k}-${wi}`];return<span key={wi} onClick={()=>setHiddenWords(p=>({...p,[`${k}-${wi}`]:!p[`${k}-${wi}`]}))} style={{cursor:"pointer",padding:"1px 3px",borderRadius:3,background:h?`${T.g}15`:"transparent",color:h?"transparent":T.arabicColor,userSelect:"none"}}>{w}</span>})}
         </div>:
         <div style={{fontFamily:QURAN_FONT,fontSize:"clamp(24px,5.8vw,32px)",fontWeight:400,lineHeight:2.1,textAlign:"right",direction:"rtl",color:T.arabicColor,marginBottom:12,paddingBottom:12,borderBottom:`1px solid ${T.bd}`,wordBreak:"break-word",overflowWrap:"anywhere"}}>{arText}</div>}
-        {showTlit&&v.tl&&<div style={{fontFamily:"'Cormorant Garamond',serif",fontStyle:"italic",fontSize:13.5,color:T.g,marginBottom:7,lineHeight:1.7,opacity:.85}}>{v.tl}</div>}
         {tr&&<div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:13.5,lineHeight:1.8,color:T.trColor,marginBottom:lang2?6:12}}>{lang2&&<span style={{fontSize:8.5,color:T.gd,fontWeight:600}}>{lang.f} </span>}{tr}</div>}
         {tr2&&<div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:13.5,lineHeight:1.8,color:T.trColor,marginBottom:12,paddingTop:6,borderTop:`1px dashed ${T.bd}`,opacity:.8}}><span style={{fontSize:8.5,color:DARK.el,fontWeight:600}}>{lang2?.f} </span>{tr2}</div>}
         <div style={{display:"flex",gap:5,alignItems:"center",flexWrap:"wrap"}}>
