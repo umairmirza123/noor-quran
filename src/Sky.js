@@ -18,7 +18,6 @@ const body = () => {
 
 export default function Sky({ tod, opened, children }) {
   const lit = useMemo(() => new Set(opened), [opened]);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const orb = useMemo(body, [tod]);
   const dome = (
     <g>{LIGHTS.map((l, i) => (

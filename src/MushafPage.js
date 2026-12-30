@@ -39,7 +39,6 @@ export default function MushafPage({ page, onPage, onReady, surahs, bismillah, p
       }
     })();
     return () => { current = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, attempt]);
 
   // Scale the page so its longest line fits the screen. Lines never wrap or split.

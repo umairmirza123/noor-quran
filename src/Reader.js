@@ -102,7 +102,6 @@ export function SurahReader({ s, ayah, hifz, settings, setSettings, recitation, 
   const listRef = useRef(null);
   const scrolled = useRef(null);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (ready) onOpened([s.n]); }, [ready, s.n]);
 
   // Arrive at the ayah that was asked for, once.
@@ -129,7 +128,6 @@ export function SurahReader({ s, ayah, hifz, settings, setSettings, recitation, 
     note();
     window.addEventListener("scroll", note, { passive: true });
     return () => { clearTimeout(timer); window.removeEventListener("scroll", note); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, s.n, hifz, mode]);
 
   // Follow the recitation down the page.
