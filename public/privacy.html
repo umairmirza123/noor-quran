@@ -32,7 +32,8 @@ nav{display:flex;gap:18px;flex-wrap:wrap}
 <li>bookmarked ayat</li>
 <li>your written reflections</li>
 <li>which surahs you have opened</li>
-<li>your light or dark theme choice</li>
+<li>where you stopped reading</li>
+<li>your settings, such as theme, text size, translation and reciter</li>
 </ul>
 <p>What you read can say something about your faith, so we treat it as sensitive. We cannot see any of it. Anyone who uses the same browser may be able to.</p>
 <p>To erase all of it, use this button on the device and browser where you use Noor. It cannot be undone.</p>
@@ -68,7 +69,7 @@ nav{display:flex;gap:18px;flex-wrap:wrap}
   var b=document.getElementById("erase"),d=document.getElementById("done"),armed=false;
   b.addEventListener("click",function(){
     if(!armed){armed=true;b.textContent="Yes, delete my bookmarks, notes and progress";return}
-    try{["noor_bm","noor_journal","noor_read","noor_theme"].forEach(function(k){localStorage.removeItem(k)});
+    try{["noor_bm","noor_journal","noor_read","noor_theme","noor_last","noor_settings","noor_welcomed"].forEach(function(k){localStorage.removeItem(k)});
       b.hidden=true;d.textContent="Deleted. If Noor is open in another tab, close that tab now, or it may save the data again."}
     catch(e){d.textContent="Your browser blocked this. Clear this site's data in your browser settings instead."}
   });
