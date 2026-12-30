@@ -69,6 +69,9 @@ export default function Tafsir({ ayah, load, surahs, T, btn, quranFont }) {
         if (b.type === "omitted") return <div key={i} style={{ fontSize: 11, color: T.tx3, margin: "8px 0" }}>[Arabic not shown]</div>;
         return <p key={i} style={{ fontSize: 14, lineHeight: 1.75, color: T.tx, margin: "0 0 10px" }}>{b.text}</p>;
       })}
+      {!data.blocks.some((b) => b.type === "p") && (
+        <p style={{ fontSize: 13.5, lineHeight: 1.7, color: T.tx2, margin: "8px 0 0" }}>The English edition we use has no explanation for this passage.</p>
+      )}
       {more && <button onClick={() => setOpen(!open)} style={{ ...btn(true), marginTop: 4 }}>{open ? "Show less" : "Read more"}</button>}
       <div style={{ fontSize: 11, lineHeight: 1.6, color: T.tx3, marginTop: 12, paddingTop: 10, borderTop: `1px solid ${T.bd}` }}>
         By Hafiz Ibn Kathir (d. 774 AH). Abridged English edition, from{" "}

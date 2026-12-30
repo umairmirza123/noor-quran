@@ -47,7 +47,8 @@ const unknown = lines.filter(({ l }) => !l || !wholeText.includes(l));
 check(`all ${lines.length} lines of quoted Quran are in the verified text`, !unknown.length, unknown.slice(0, 5).map((x) => x.at).join());
 check("no source HTML or unmatched Arabic reaches the app",
   !blocks.some((b) => b.raw || (b.text && /<\/?[a-z][^>]*>|&[a-z]+;/i.test(b.text)) || (/^(p|h)$/.test(b.type) && /[\u0621-\u064a]/.test(b.text))));
-check("every passage has English text", passages.every((p) => p.blocks.some((b) => b.type === "p")));
+const noEnglish = passages.filter((p) => !p.blocks.some((b) => b.type === "p")).map((p) => p.first).join();
+check("English text everywhere except the 2 passages the source is missing", noEnglish === "60:7,68:17", noEnglish);
 
 // Independent check: the tafsir often prints "(68:11)" after a quotation. It should be the
 // ayah we matched. The source misprints a few of these, so 97% is the pass mark.
