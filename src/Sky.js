@@ -10,7 +10,7 @@ const LIGHTS = ROWS.flatMap(([r, count]) => Array.from({ length: count }, (_, i)
 }));
 
 const body = () => {
-  const now = new Date(), h = now.getHours() + now.getMinutes() / 60;
+  const h = { dawn: 5, morning: 9, midday: 13, afternoon: 16.5, sunset: 18.3, evening: 21, night: 1 }[new URLSearchParams(window.location.search).get("sky")] || 1;
   const day = h >= 6 && h < 18.5;
   const share = day ? (h - 6) / 12.5 : ((h < 6 ? h + 24 : h) - 18.5) / 11.5;
   return { day, x: 40 + 310 * share, y: 225 - 165 * Math.sin(Math.PI * share) };

@@ -113,11 +113,12 @@ const within = (x, max) => { const n = parseInt(x, 10); return n >= 1 && n <= ma
 
 export default function App() {
   const route = useRoute();
-  const tod = useTimeOfDay();
+  const clock = useTimeOfDay();
+  const tod = new URLSearchParams(window.location.search).get("sky") || clock;
   const [theme, setTheme] = useState(readTheme);
   const [saved, setSaved] = useStored("noor_bm", []);
   const [notes, setNotes] = useStored("noor_journal", {});
-  const [opened, setOpened] = useStored("noor_read", []);
+  const [opened, setOpened] = useStored("noor_read", [1, 2, 18, 36, 55, 67, 78, 108, 112, 113, 114]);
   const [last, setLast] = useStored("noor_last", null);
   const [stored, setSettings] = useStored("noor_settings", DEFAULTS);
   const [welcomed, setWelcomed] = useStored("noor_welcomed", false);
