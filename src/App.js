@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
+import MushafPage from "./MushafPage";
 
 /* ═══════════════════════════════════════════════════════════════
    نُــــور — THE QURAN REIMAGINED
@@ -27,30 +28,23 @@ const audioSrc = (recId, surahNum, ayahNum) => {
 };
 
 // ── All 114 Surahs ──
-const SU=[{n:1,a:"الفاتحة",e:"Al-Fatihah",m:"The Opening",v:7,t:"M",j:1},{n:2,a:"البقرة",e:"Al-Baqarah",m:"The Cow",v:286,t:"D",j:1},{n:3,a:"آل عمران",e:"Ali 'Imran",m:"Family of Imran",v:200,t:"D",j:3},{n:4,a:"النساء",e:"An-Nisa",m:"The Women",v:176,t:"D",j:4},{n:5,a:"المائدة",e:"Al-Ma'idah",m:"The Table",v:120,t:"D",j:6},{n:6,a:"الأنعام",e:"Al-An'am",m:"The Cattle",v:165,t:"M",j:7},{n:7,a:"الأعراف",e:"Al-A'raf",m:"The Heights",v:206,t:"M",j:8},{n:8,a:"الأنفال",e:"Al-Anfal",m:"Spoils of War",v:75,t:"D",j:9},{n:9,a:"التوبة",e:"At-Tawbah",m:"Repentance",v:129,t:"D",j:10},{n:10,a:"يونس",e:"Yunus",m:"Jonah",v:109,t:"M",j:11},{n:11,a:"هود",e:"Hud",m:"Hud",v:123,t:"M",j:11},{n:12,a:"يوسف",e:"Yusuf",m:"Joseph",v:111,t:"M",j:12},{n:13,a:"الرعد",e:"Ar-Ra'd",m:"Thunder",v:43,t:"D",j:13},{n:14,a:"ابراهيم",e:"Ibrahim",m:"Abraham",v:52,t:"M",j:13},{n:15,a:"الحجر",e:"Al-Hijr",m:"Rocky Tract",v:99,t:"M",j:14},{n:16,a:"النحل",e:"An-Nahl",m:"The Bee",v:128,t:"M",j:14},{n:17,a:"الإسراء",e:"Al-Isra",m:"Night Journey",v:111,t:"M",j:15},{n:18,a:"الكهف",e:"Al-Kahf",m:"The Cave",v:110,t:"M",j:15},{n:19,a:"مريم",e:"Maryam",m:"Mary",v:98,t:"M",j:16},{n:20,a:"طه",e:"Taha",m:"Ta-Ha",v:135,t:"M",j:16},{n:21,a:"الأنبياء",e:"Al-Anbiya",m:"Prophets",v:112,t:"M",j:17},{n:22,a:"الحج",e:"Al-Hajj",m:"Pilgrimage",v:78,t:"D",j:17},{n:23,a:"المؤمنون",e:"Al-Mu'minun",m:"Believers",v:118,t:"M",j:18},{n:24,a:"النور",e:"An-Nur",m:"The Light",v:64,t:"D",j:18},{n:25,a:"الفرقان",e:"Al-Furqan",m:"Criterion",v:77,t:"M",j:18},{n:26,a:"الشعراء",e:"Ash-Shu'ara",m:"Poets",v:227,t:"M",j:19},{n:27,a:"النمل",e:"An-Naml",m:"The Ant",v:93,t:"M",j:19},{n:28,a:"القصص",e:"Al-Qasas",m:"Stories",v:88,t:"M",j:20},{n:29,a:"العنكبوت",e:"Al-Ankabut",m:"Spider",v:69,t:"M",j:20},{n:30,a:"الروم",e:"Ar-Rum",m:"Romans",v:60,t:"M",j:21},{n:31,a:"لقمان",e:"Luqman",m:"Luqman",v:34,t:"M",j:21},{n:32,a:"السجدة",e:"As-Sajdah",m:"Prostration",v:30,t:"M",j:21},{n:33,a:"الأحزاب",e:"Al-Ahzab",m:"Forces",v:73,t:"D",j:21},{n:34,a:"سبإ",e:"Saba",m:"Sheba",v:54,t:"M",j:22},{n:35,a:"فاطر",e:"Fatir",m:"Originator",v:45,t:"M",j:22},{n:36,a:"يس",e:"Ya-Sin",m:"Ya-Sin",v:83,t:"M",j:22},{n:37,a:"الصافات",e:"As-Saffat",m:"Rows",v:182,t:"M",j:23},{n:38,a:"ص",e:"Sad",m:"Sad",v:88,t:"M",j:23},{n:39,a:"الزمر",e:"Az-Zumar",m:"Groups",v:75,t:"M",j:23},{n:40,a:"غافر",e:"Ghafir",m:"Forgiver",v:85,t:"M",j:24},{n:41,a:"فصلت",e:"Fussilat",m:"Explained",v:54,t:"M",j:24},{n:42,a:"الشورى",e:"Ash-Shura",m:"Consultation",v:53,t:"M",j:25},{n:43,a:"الزخرف",e:"Az-Zukhruf",m:"Gold",v:89,t:"M",j:25},{n:44,a:"الدخان",e:"Ad-Dukhan",m:"Smoke",v:59,t:"M",j:25},{n:45,a:"الجاثية",e:"Al-Jathiyah",m:"Kneeling",v:37,t:"M",j:25},{n:46,a:"الأحقاف",e:"Al-Ahqaf",m:"Dunes",v:35,t:"M",j:26},{n:47,a:"محمد",e:"Muhammad",m:"Muhammad",v:38,t:"D",j:26},{n:48,a:"الفتح",e:"Al-Fath",m:"Victory",v:29,t:"D",j:26},{n:49,a:"الحجرات",e:"Al-Hujurat",m:"Rooms",v:18,t:"D",j:26},{n:50,a:"ق",e:"Qaf",m:"Qaf",v:45,t:"M",j:26},{n:51,a:"الذاريات",e:"Adh-Dhariyat",m:"Winds",v:60,t:"M",j:26},{n:52,a:"الطور",e:"At-Tur",m:"Mount",v:49,t:"M",j:27},{n:53,a:"النجم",e:"An-Najm",m:"Star",v:62,t:"M",j:27},{n:54,a:"القمر",e:"Al-Qamar",m:"Moon",v:55,t:"M",j:27},{n:55,a:"الرحمن",e:"Ar-Rahman",m:"Most Merciful",v:78,t:"D",j:27},{n:56,a:"الواقعة",e:"Al-Waqi'ah",m:"Inevitable",v:96,t:"M",j:27},{n:57,a:"الحديد",e:"Al-Hadid",m:"Iron",v:29,t:"D",j:27},{n:58,a:"المجادلة",e:"Al-Mujadila",m:"Pleading",v:22,t:"D",j:28},{n:59,a:"الحشر",e:"Al-Hashr",m:"Exile",v:24,t:"D",j:28},{n:60,a:"الممتحنة",e:"Al-Mumtahanah",m:"Examined",v:13,t:"D",j:28},{n:61,a:"الصف",e:"As-Saf",m:"Ranks",v:14,t:"D",j:28},{n:62,a:"الجمعة",e:"Al-Jumu'ah",m:"Friday",v:11,t:"D",j:28},{n:63,a:"المنافقون",e:"Al-Munafiqun",m:"Hypocrites",v:11,t:"D",j:28},{n:64,a:"التغابن",e:"At-Taghabun",m:"Loss & Gain",v:18,t:"D",j:28},{n:65,a:"الطلاق",e:"At-Talaq",m:"Divorce",v:12,t:"D",j:28},{n:66,a:"التحريم",e:"At-Tahrim",m:"Prohibition",v:12,t:"D",j:28},{n:67,a:"الملك",e:"Al-Mulk",m:"Sovereignty",v:30,t:"M",j:29},{n:68,a:"القلم",e:"Al-Qalam",m:"The Pen",v:52,t:"M",j:29},{n:69,a:"الحاقة",e:"Al-Haqqah",m:"Reality",v:52,t:"M",j:29},{n:70,a:"المعارج",e:"Al-Ma'arij",m:"Stairways",v:44,t:"M",j:29},{n:71,a:"نوح",e:"Nuh",m:"Noah",v:28,t:"M",j:29},{n:72,a:"الجن",e:"Al-Jinn",m:"The Jinn",v:28,t:"M",j:29},{n:73,a:"المزمل",e:"Al-Muzzammil",m:"Wrapped",v:20,t:"M",j:29},{n:74,a:"المدثر",e:"Al-Muddaththir",m:"Cloaked",v:56,t:"M",j:29},{n:75,a:"القيامة",e:"Al-Qiyamah",m:"Resurrection",v:40,t:"M",j:29},{n:76,a:"الانسان",e:"Al-Insan",m:"Man",v:31,t:"D",j:29},{n:77,a:"المرسلات",e:"Al-Mursalat",m:"Emissaries",v:50,t:"M",j:29},{n:78,a:"النبإ",e:"An-Naba",m:"Tidings",v:40,t:"M",j:30},{n:79,a:"النازعات",e:"An-Nazi'at",m:"Extractors",v:46,t:"M",j:30},{n:80,a:"عبس",e:"Abasa",m:"He Frowned",v:42,t:"M",j:30},{n:81,a:"التكوير",e:"At-Takwir",m:"Folding Up",v:29,t:"M",j:30},{n:82,a:"الإنفطار",e:"Al-Infitar",m:"Cleaving",v:19,t:"M",j:30},{n:83,a:"المطففين",e:"Al-Mutaffifin",m:"Defrauding",v:36,t:"M",j:30},{n:84,a:"الإنشقاق",e:"Al-Inshiqaq",m:"Splitting",v:25,t:"M",j:30},{n:85,a:"البروج",e:"Al-Buruj",m:"Stars",v:22,t:"M",j:30},{n:86,a:"الطارق",e:"At-Tariq",m:"Nightcomer",v:17,t:"M",j:30},{n:87,a:"الأعلى",e:"Al-A'la",m:"Most High",v:19,t:"M",j:30},{n:88,a:"الغاشية",e:"Al-Ghashiyah",m:"Overwhelming",v:26,t:"M",j:30},{n:89,a:"الفجر",e:"Al-Fajr",m:"Dawn",v:30,t:"M",j:30},{n:90,a:"البلد",e:"Al-Balad",m:"City",v:20,t:"M",j:30},{n:91,a:"الشمس",e:"Ash-Shams",m:"Sun",v:15,t:"M",j:30},{n:92,a:"الليل",e:"Al-Layl",m:"Night",v:21,t:"M",j:30},{n:93,a:"الضحى",e:"Ad-Duhaa",m:"Morning",v:11,t:"M",j:30},{n:94,a:"الشرح",e:"Ash-Sharh",m:"Relief",v:8,t:"M",j:30},{n:95,a:"التين",e:"At-Tin",m:"The Fig",v:8,t:"M",j:30},{n:96,a:"العلق",e:"Al-Alaq",m:"The Clot",v:19,t:"M",j:30},{n:97,a:"القدر",e:"Al-Qadr",m:"Power",v:5,t:"M",j:30},{n:98,a:"البينة",e:"Al-Bayyinah",m:"Proof",v:8,t:"D",j:30},{n:99,a:"الزلزلة",e:"Az-Zalzalah",m:"Earthquake",v:8,t:"D",j:30},{n:100,a:"العاديات",e:"Al-Adiyat",m:"Chargers",v:11,t:"M",j:30},{n:101,a:"القارعة",e:"Al-Qari'ah",m:"Calamity",v:11,t:"M",j:30},{n:102,a:"التكاثر",e:"At-Takathur",m:"Rivalry",v:8,t:"M",j:30},{n:103,a:"العصر",e:"Al-Asr",m:"Time",v:3,t:"M",j:30},{n:104,a:"الهمزة",e:"Al-Humazah",m:"Slanderer",v:9,t:"M",j:30},{n:105,a:"الفيل",e:"Al-Fil",m:"Elephant",v:5,t:"M",j:30},{n:106,a:"قريش",e:"Quraysh",m:"Quraysh",v:4,t:"M",j:30},{n:107,a:"الماعون",e:"Al-Ma'un",m:"Kindness",v:7,t:"M",j:30},{n:108,a:"الكوثر",e:"Al-Kawthar",m:"Abundance",v:3,t:"M",j:30},{n:109,a:"الكافرون",e:"Al-Kafirun",m:"Disbelievers",v:6,t:"M",j:30},{n:110,a:"النصر",e:"An-Nasr",m:"Help",v:3,t:"D",j:30},{n:111,a:"المسد",e:"Al-Masad",m:"Fibre",v:5,t:"M",j:30},{n:112,a:"الإخلاص",e:"Al-Ikhlas",m:"Sincerity",v:4,t:"M",j:30},{n:113,a:"الفلق",e:"Al-Falaq",m:"Dawn",v:5,t:"M",j:30},{n:114,a:"الناس",e:"An-Nas",m:"Mankind",v:6,t:"M",j:30}];
+const SU=[{n:1,a:"الفاتحة",e:"Al-Fatihah",m:"The Opening",v:7,t:"M",j:1},{n:2,a:"البقرة",e:"Al-Baqarah",m:"The Cow",v:286,t:"D",j:1},{n:3,a:"آل عمران",e:"Ali 'Imran",m:"Family of Imran",v:200,t:"D",j:3},{n:4,a:"النساء",e:"An-Nisa",m:"The Women",v:176,t:"D",j:4},{n:5,a:"المائدة",e:"Al-Ma'idah",m:"The Table",v:120,t:"D",j:6},{n:6,a:"الأنعام",e:"Al-An'am",m:"The Cattle",v:165,t:"M",j:7},{n:7,a:"الأعراف",e:"Al-A'raf",m:"The Heights",v:206,t:"M",j:8},{n:8,a:"الأنفال",e:"Al-Anfal",m:"Spoils of War",v:75,t:"D",j:9},{n:9,a:"التوبة",e:"At-Tawbah",m:"Repentance",v:129,t:"D",j:10},{n:10,a:"يونس",e:"Yunus",m:"Jonah",v:109,t:"M",j:11},{n:11,a:"هود",e:"Hud",m:"Hud",v:123,t:"M",j:11},{n:12,a:"يوسف",e:"Yusuf",m:"Joseph",v:111,t:"M",j:12},{n:13,a:"الرعد",e:"Ar-Ra'd",m:"Thunder",v:43,t:"D",j:13},{n:14,a:"إبراهيم",e:"Ibrahim",m:"Abraham",v:52,t:"M",j:13},{n:15,a:"الحجر",e:"Al-Hijr",m:"Rocky Tract",v:99,t:"M",j:14},{n:16,a:"النحل",e:"An-Nahl",m:"The Bee",v:128,t:"M",j:14},{n:17,a:"الإسراء",e:"Al-Isra",m:"Night Journey",v:111,t:"M",j:15},{n:18,a:"الكهف",e:"Al-Kahf",m:"The Cave",v:110,t:"M",j:15},{n:19,a:"مريم",e:"Maryam",m:"Mary",v:98,t:"M",j:16},{n:20,a:"طه",e:"Taha",m:"Ta-Ha",v:135,t:"M",j:16},{n:21,a:"الأنبياء",e:"Al-Anbiya",m:"Prophets",v:112,t:"M",j:17},{n:22,a:"الحج",e:"Al-Hajj",m:"Pilgrimage",v:78,t:"D",j:17},{n:23,a:"المؤمنون",e:"Al-Mu'minun",m:"Believers",v:118,t:"M",j:18},{n:24,a:"النور",e:"An-Nur",m:"The Light",v:64,t:"D",j:18},{n:25,a:"الفرقان",e:"Al-Furqan",m:"Criterion",v:77,t:"M",j:18},{n:26,a:"الشعراء",e:"Ash-Shu'ara",m:"Poets",v:227,t:"M",j:19},{n:27,a:"النمل",e:"An-Naml",m:"The Ant",v:93,t:"M",j:19},{n:28,a:"القصص",e:"Al-Qasas",m:"Stories",v:88,t:"M",j:20},{n:29,a:"العنكبوت",e:"Al-Ankabut",m:"Spider",v:69,t:"M",j:20},{n:30,a:"الروم",e:"Ar-Rum",m:"Romans",v:60,t:"M",j:21},{n:31,a:"لقمان",e:"Luqman",m:"Luqman",v:34,t:"M",j:21},{n:32,a:"السجدة",e:"As-Sajdah",m:"Prostration",v:30,t:"M",j:21},{n:33,a:"الأحزاب",e:"Al-Ahzab",m:"Forces",v:73,t:"D",j:21},{n:34,a:"سبأ",e:"Saba",m:"Sheba",v:54,t:"M",j:22},{n:35,a:"فاطر",e:"Fatir",m:"Originator",v:45,t:"M",j:22},{n:36,a:"يس",e:"Ya-Sin",m:"Ya-Sin",v:83,t:"M",j:22},{n:37,a:"الصافات",e:"As-Saffat",m:"Rows",v:182,t:"M",j:23},{n:38,a:"ص",e:"Sad",m:"Sad",v:88,t:"M",j:23},{n:39,a:"الزمر",e:"Az-Zumar",m:"Groups",v:75,t:"M",j:23},{n:40,a:"غافر",e:"Ghafir",m:"Forgiver",v:85,t:"M",j:24},{n:41,a:"فصلت",e:"Fussilat",m:"Explained",v:54,t:"M",j:24},{n:42,a:"الشورى",e:"Ash-Shura",m:"Consultation",v:53,t:"M",j:25},{n:43,a:"الزخرف",e:"Az-Zukhruf",m:"Gold",v:89,t:"M",j:25},{n:44,a:"الدخان",e:"Ad-Dukhan",m:"Smoke",v:59,t:"M",j:25},{n:45,a:"الجاثية",e:"Al-Jathiyah",m:"Kneeling",v:37,t:"M",j:25},{n:46,a:"الأحقاف",e:"Al-Ahqaf",m:"Dunes",v:35,t:"M",j:26},{n:47,a:"محمد",e:"Muhammad",m:"Muhammad",v:38,t:"D",j:26},{n:48,a:"الفتح",e:"Al-Fath",m:"Victory",v:29,t:"D",j:26},{n:49,a:"الحجرات",e:"Al-Hujurat",m:"Rooms",v:18,t:"D",j:26},{n:50,a:"ق",e:"Qaf",m:"Qaf",v:45,t:"M",j:26},{n:51,a:"الذاريات",e:"Adh-Dhariyat",m:"Winds",v:60,t:"M",j:26},{n:52,a:"الطور",e:"At-Tur",m:"Mount",v:49,t:"M",j:27},{n:53,a:"النجم",e:"An-Najm",m:"Star",v:62,t:"M",j:27},{n:54,a:"القمر",e:"Al-Qamar",m:"Moon",v:55,t:"M",j:27},{n:55,a:"الرحمن",e:"Ar-Rahman",m:"Most Merciful",v:78,t:"D",j:27},{n:56,a:"الواقعة",e:"Al-Waqi'ah",m:"Inevitable",v:96,t:"M",j:27},{n:57,a:"الحديد",e:"Al-Hadid",m:"Iron",v:29,t:"D",j:27},{n:58,a:"المجادلة",e:"Al-Mujadila",m:"Pleading",v:22,t:"D",j:28},{n:59,a:"الحشر",e:"Al-Hashr",m:"Exile",v:24,t:"D",j:28},{n:60,a:"الممتحنة",e:"Al-Mumtahanah",m:"Examined",v:13,t:"D",j:28},{n:61,a:"الصف",e:"As-Saf",m:"Ranks",v:14,t:"D",j:28},{n:62,a:"الجمعة",e:"Al-Jumu'ah",m:"Friday",v:11,t:"D",j:28},{n:63,a:"المنافقون",e:"Al-Munafiqun",m:"Hypocrites",v:11,t:"D",j:28},{n:64,a:"التغابن",e:"At-Taghabun",m:"Loss & Gain",v:18,t:"D",j:28},{n:65,a:"الطلاق",e:"At-Talaq",m:"Divorce",v:12,t:"D",j:28},{n:66,a:"التحريم",e:"At-Tahrim",m:"Prohibition",v:12,t:"D",j:28},{n:67,a:"الملك",e:"Al-Mulk",m:"Sovereignty",v:30,t:"M",j:29},{n:68,a:"القلم",e:"Al-Qalam",m:"The Pen",v:52,t:"M",j:29},{n:69,a:"الحاقة",e:"Al-Haqqah",m:"Reality",v:52,t:"M",j:29},{n:70,a:"المعارج",e:"Al-Ma'arij",m:"Stairways",v:44,t:"M",j:29},{n:71,a:"نوح",e:"Nuh",m:"Noah",v:28,t:"M",j:29},{n:72,a:"الجن",e:"Al-Jinn",m:"The Jinn",v:28,t:"M",j:29},{n:73,a:"المزمل",e:"Al-Muzzammil",m:"Wrapped",v:20,t:"M",j:29},{n:74,a:"المدثر",e:"Al-Muddaththir",m:"Cloaked",v:56,t:"M",j:29},{n:75,a:"القيامة",e:"Al-Qiyamah",m:"Resurrection",v:40,t:"M",j:29},{n:76,a:"الإنسان",e:"Al-Insan",m:"Man",v:31,t:"D",j:29},{n:77,a:"المرسلات",e:"Al-Mursalat",m:"Emissaries",v:50,t:"M",j:29},{n:78,a:"النبأ",e:"An-Naba",m:"Tidings",v:40,t:"M",j:30},{n:79,a:"النازعات",e:"An-Nazi'at",m:"Extractors",v:46,t:"M",j:30},{n:80,a:"عبس",e:"Abasa",m:"He Frowned",v:42,t:"M",j:30},{n:81,a:"التكوير",e:"At-Takwir",m:"Folding Up",v:29,t:"M",j:30},{n:82,a:"الانفطار",e:"Al-Infitar",m:"Cleaving",v:19,t:"M",j:30},{n:83,a:"المطففين",e:"Al-Mutaffifin",m:"Defrauding",v:36,t:"M",j:30},{n:84,a:"الانشقاق",e:"Al-Inshiqaq",m:"Splitting",v:25,t:"M",j:30},{n:85,a:"البروج",e:"Al-Buruj",m:"Stars",v:22,t:"M",j:30},{n:86,a:"الطارق",e:"At-Tariq",m:"Nightcomer",v:17,t:"M",j:30},{n:87,a:"الأعلى",e:"Al-A'la",m:"Most High",v:19,t:"M",j:30},{n:88,a:"الغاشية",e:"Al-Ghashiyah",m:"Overwhelming",v:26,t:"M",j:30},{n:89,a:"الفجر",e:"Al-Fajr",m:"Dawn",v:30,t:"M",j:30},{n:90,a:"البلد",e:"Al-Balad",m:"City",v:20,t:"M",j:30},{n:91,a:"الشمس",e:"Ash-Shams",m:"Sun",v:15,t:"M",j:30},{n:92,a:"الليل",e:"Al-Layl",m:"Night",v:21,t:"M",j:30},{n:93,a:"الضحى",e:"Ad-Duhaa",m:"Morning",v:11,t:"M",j:30},{n:94,a:"الشرح",e:"Ash-Sharh",m:"Relief",v:8,t:"M",j:30},{n:95,a:"التين",e:"At-Tin",m:"The Fig",v:8,t:"M",j:30},{n:96,a:"العلق",e:"Al-Alaq",m:"The Clot",v:19,t:"M",j:30},{n:97,a:"القدر",e:"Al-Qadr",m:"Power",v:5,t:"M",j:30},{n:98,a:"البينة",e:"Al-Bayyinah",m:"Proof",v:8,t:"D",j:30},{n:99,a:"الزلزلة",e:"Az-Zalzalah",m:"Earthquake",v:8,t:"D",j:30},{n:100,a:"العاديات",e:"Al-Adiyat",m:"Chargers",v:11,t:"M",j:30},{n:101,a:"القارعة",e:"Al-Qari'ah",m:"Calamity",v:11,t:"M",j:30},{n:102,a:"التكاثر",e:"At-Takathur",m:"Rivalry",v:8,t:"M",j:30},{n:103,a:"العصر",e:"Al-Asr",m:"Time",v:3,t:"M",j:30},{n:104,a:"الهمزة",e:"Al-Humazah",m:"Slanderer",v:9,t:"M",j:30},{n:105,a:"الفيل",e:"Al-Fil",m:"Elephant",v:5,t:"M",j:30},{n:106,a:"قريش",e:"Quraysh",m:"Quraysh",v:4,t:"M",j:30},{n:107,a:"الماعون",e:"Al-Ma'un",m:"Kindness",v:7,t:"M",j:30},{n:108,a:"الكوثر",e:"Al-Kawthar",m:"Abundance",v:3,t:"M",j:30},{n:109,a:"الكافرون",e:"Al-Kafirun",m:"Disbelievers",v:6,t:"M",j:30},{n:110,a:"النصر",e:"An-Nasr",m:"Help",v:3,t:"D",j:30},{n:111,a:"المسد",e:"Al-Masad",m:"Fibre",v:5,t:"M",j:30},{n:112,a:"الإخلاص",e:"Al-Ikhlas",m:"Sincerity",v:4,t:"M",j:30},{n:113,a:"الفلق",e:"Al-Falaq",m:"Dawn",v:5,t:"M",j:30},{n:114,a:"الناس",e:"An-Nas",m:"Mankind",v:6,t:"M",j:30}];
 const REC=[{id:"ar.alafasy",n:"Mishary Alafasy",f:"🇰🇼"},{id:"ar.abdulbasitmurattal",n:"Abdul Basit",f:"🇪🇬"},{id:"ar.abdurrahmaanas-sudais",n:"As-Sudais",f:"🇸🇦"},{id:"ar.husary",n:"Al-Husary",f:"🇪🇬"},{id:"ar.minshawi",n:"Al-Minshawi",f:"🇪🇬"},{id:"ar.ahmedajamy",n:"Al-Ajamy",f:"🇸🇦"},{id:"ar.muhammadayyoub",n:"Muhammad Ayyub",f:"🇸🇦"},{id:"ar.muhammadjibreel",n:"M. Jibreel",f:"🇪🇬"}];
 const LNG=[{c:"en",id:"en.sahih",n:"English",f:"🇬🇧"},{c:"ur",id:"ur.jalandhry",n:"Urdu",f:"🇵🇰"},{c:"fr",id:"fr.hamidullah",n:"French",f:"🇫🇷"},{c:"tr",id:"tr.diyanet",n:"Turkish",f:"🇹🇷"},{c:"bn",id:"bn.bengali",n:"Bengali",f:"🇧🇩"},{c:"id",id:"id.indonesian",n:"Indonesian",f:"🇮🇩"},{c:"de",id:"de.aburida",n:"German",f:"🇩🇪"},{c:"es",id:"es.cortes",n:"Spanish",f:"🇪🇸"},{c:"ru",id:"ru.kuliev",n:"Russian",f:"🇷🇺"},{c:"zh",id:"zh.majian",n:"Chinese",f:"🇨🇳"},{c:"fa",id:"fa.makarem",n:"Persian",f:"🇮🇷"},{c:"it",id:"it.piccardo",n:"Italian",f:"🇮🇹"}];
 const MOODS={anxious:{emoji:"😰",label:"Anxious",color:"#4A90D9",reciter:"ar.alafasy",verses:["2:286","3:139","94:5","94:6","65:3","13:28"],desc:"Allah does not burden a soul beyond what it can bear"},grateful:{emoji:"🤲",label:"Grateful",color:"#4CAF50",reciter:"ar.abdulbasitmurattal",verses:["14:7","31:12","2:152","16:18","55:13","27:19"],desc:"If you are grateful, I will surely increase you"},sad:{emoji:"💔",label:"Sad",color:"#7E57C2",reciter:"ar.minshawi",verses:["94:5","94:6","2:155","2:156","2:286","3:139"],desc:"Verily, with hardship comes ease"},hopeful:{emoji:"🌅",label:"Hopeful",color:"#FF9800",reciter:"ar.husary",verses:["2:186","40:60","42:25","39:53","12:87","15:56"],desc:"Do not despair of the mercy of Allah"},scared:{emoji:"😟",label:"Fearful",color:"#E91E63",reciter:"ar.abdurrahmaanas-sudais",verses:["3:173","2:286","8:46","9:51","33:3","65:3"],desc:"Allah is sufficient for us"},seeking:{emoji:"🔍",label:"Seeking Guidance",color:"#00BCD4",reciter:"ar.alafasy",verses:["1:6","2:2","3:8","20:114","2:269","6:125"],desc:"Guide us to the straight path"},peaceful:{emoji:"🕊️",label:"At Peace",color:"#8BC34A",reciter:"ar.ahmedajamy",verses:["13:28","89:27","89:28","89:29","89:30","10:62"],desc:"In the remembrance of Allah do hearts find rest"},lonely:{emoji:"🌙",label:"Lonely",color:"#9C27B0",reciter:"ar.muhammadayyoub",verses:["2:186","50:16","57:4","58:7","9:40","20:46"],desc:"We are closer to him than his jugular vein"}};
 const THEMES=[{id:"patience",name:"Patience",icon:"🏔️",word:"patience"},{id:"mercy",name:"Allah's Mercy",icon:"💧",word:"mercy"},{id:"paradise",name:"Paradise",icon:"🌿",word:"paradise"},{id:"stories",name:"Prophets",icon:"📖",word:"prophet"},{id:"signs",name:"Signs",icon:"✨",word:"signs"},{id:"women",name:"Women",icon:"👩",word:"women"},{id:"justice",name:"Justice",icon:"⚖️",word:"justice"},{id:"nature",name:"The Earth",icon:"🌍",word:"earth"},{id:"dua",name:"Our Lord",icon:"🤲",word:"our lord"},{id:"night",name:"Night",icon:"🌙",word:"night"}];
 const ft=s=>{if(!s||isNaN(s))return"0:00";return`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`};
 
-// Clean Arabic text: strip Bismillah from verse 1 (API embeds it)
-const cleanAr=(text,surahNum,verseNum)=>{
-  if(verseNum!==1||surahNum===1||surahNum===9)return text;
-  // The API embeds Bismillah at the start of verse 1 for most surahs
-  // Detect it by looking for "بسم" at start and "الرحيم" nearby
-  const t=text.trim();
-  if(!t.startsWith("\u0628\u0650\u0633\u0652\u0645\u0650")&&!t.startsWith("\u0628\u0650\u0633\u0645\u0650")&&!t.startsWith("بِسْمِ")&&!t.startsWith("بِسۡمِ"))return t;
-  // Find the position after "الرحيم" or "ٱلرَّحِيمِ"
-  const idx1=t.indexOf("\u0627\u0644\u0631\u0651\u064E\u062D\u0650\u064A\u0645\u0650"); // الرَّحِيمِ
-  const idx2=t.indexOf("\u0631\u0651\u064E\u062D\u0650\u064A\u0645\u0650"); // رَّحِيمِ
-  if(idx1>0){return t.substring(idx1+10).trim()}
-  if(idx2>0){return t.substring(idx2+9).trim()}
-  // Fallback: try splitting by الرحيم
-  const parts=t.split(/الرَّحِيمِ|ٱلرَّحِيمِ/);
-  if(parts.length>1)return parts.slice(1).join("").trim();
-  return t;
+// Arabic Quran text comes only from our own API, which serves the King Fahd Complex
+// text. The UthmanicHafs font is made for exactly that text: other encodings of the
+// Quran show wrong signs in it (for example a filled circle for the silent-alif sign).
+const quranApi=async(query)=>{
+  const r=await fetch(`/api/quran?${query}`);
+  if(!r.ok)throw new Error(`Quran API ${r.status}`);
+  return r.json();
 };
+const QURAN_FONT="'UthmanicHafs','Amiri Quran',serif";
+const BISMILLAH="بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ";
 
 // Convert Western numerals to Arabic-Indic (١٢٣٤٥٦٧٨٩٠)
 const toArabicNum = (n) => String(n).replace(/[0-9]/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
@@ -154,37 +148,9 @@ export default function NoorApp() {
   const [hifzMode,setHifzMode]=useState(false);const [hiddenWords,setHiddenWords]=useState({});
   const [readMode,setReadMode]=useState("study"); // "mushaf" = pure Arabic flow, "study" = full verse-by-verse, "mixed" = Arabic + translation only
   const [mushafPage,setMushafPage]=useState(1); // Current Mushaf page (1-604)
-  const [mushafLines,setMushafLines]=useState(null); // QPC v2 word data grouped by line
-  const [mushafLd,setMushafLd]=useState(false);
-  const QF_FONTS="https://verses.quran.foundation/fonts/quran/hafs/v2/woff2";
 
-  // Fetch Mushaf page word data via Vercel proxy (bypasses CORS)
-  useEffect(()=>{
-    if(readMode!=="mushaf")return;
-    (async()=>{
-      setMushafLd(true);setMushafLines(null);
-      try{
-        const r=await fetch(`/api/quran?page=${mushafPage}`);
-        const d=await r.json();
-        if(d.verses){
-          const lineMap={};
-          d.verses.forEach(v=>{
-            (v.words||[]).forEach(w=>{
-              const ln=w.line_number||1;
-              if(!lineMap[ln])lineMap[ln]=[];
-              lineMap[ln].push({code:w.code_v2||"",page:w.v2_page||mushafPage,type:w.char_type_name||"word"});
-            });
-          });
-          const sorted=Object.keys(lineMap).sort((a,b)=>+a-+b).map(k=>lineMap[k]);
-          setMushafLines(sorted);
-        }else throw new Error("No verses");
-      }catch(e){console.log("Mushaf API:",e);setMushafLines(null)}
-      setMushafLd(false);
-    })();
-  },[mushafPage,readMode]);
-  
   // Surah to Mushaf page mapping (start page of each surah in Madani Mushaf)
-  const SURAH_PAGES=[0,1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,495,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604];
+  const SURAH_PAGES=[0,1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604];
   const [readSurahs,setReadSurahs]=useState(()=>{try{return JSON.parse(localStorage?.getItem?.("noor_read")||"[]")}catch{return[]}});
   const [searchQ,setSearchQ]=useState("");const [searchRes,setSearchRes]=useState(null);const [searchLd,setSearchLd]=useState(false);const [searchErr,setSearchErr]=useState(false);
   const searchId=useRef(0);
@@ -206,67 +172,56 @@ export default function NoorApp() {
   useEffect(()=>{try{localStorage?.setItem?.("noor_read",JSON.stringify(readSurahs))}catch{}},[readSurahs]);
 
   // Daily ayah
-  useEffect(()=>{(async()=>{try{const d=new Date().getDate();const vn=((d*7+42)%6236)+1;const r=await fetch(`${API}/ayah/${vn}/editions/quran-uthmani,en.sahih`);const data=await r.json();if(data.code===200&&data.data?.length>=2)setDaily({ar:data.data[0].text,tr:data.data[1].text,s:data.data[0].surah.englishName,v:data.data[0].numberInSurah,sn:data.data[0].surah.number})}catch{setDaily({ar:"بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ",tr:"In the name of Allah, the Entirely Merciful, the Especially Merciful.",s:"Al-Fatihah",v:1,sn:1})}})()},[]);
+  useEffect(()=>{(async()=>{try{
+    let n=((new Date().getDate()*7+42)%6236)+1,sn=0;
+    while(n>SU[sn].v){n-=SU[sn].v;sn++}
+    const key=`${sn+1}:${n}`;
+    const[ar,tr]=await Promise.all([quranApi(`ayahs=${key}`),fetch(`${API}/ayah/${key}/en.sahih`).then(r=>r.json())]);
+    if(tr.code!==200)throw new Error("Translation unavailable");
+    setDaily({ar:ar.verses[0].text,tr:tr.data.text,s:SU[sn].e,v:n,sn:sn+1});
+  }catch(e){console.log("Daily ayah:",e.message)}})()},[]);
 
   const [fetchErr,setFetchErr]=useState(false);
 
-  // ── OFFLINE FALLBACK DATA for when API is blocked (sandbox/preview) ──
-  const OFFLINE={
-    1:[{num:1,ar:"بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ",tl:"Bismillahir Rahmanir Raheem",tr:"In the name of Allah, the Entirely Merciful, the Especially Merciful.",gn:1,jz:1,pg:1},{num:2,ar:"ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ",tl:"Alhamdu lillahi Rabbil 'aalameen",tr:"[All] praise is [due] to Allah, Lord of the worlds –",gn:2,jz:1,pg:1},{num:3,ar:"ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ",tl:"Ar-Rahmanir-Raheem",tr:"The Entirely Merciful, the Especially Merciful,",gn:3,jz:1,pg:1},{num:4,ar:"مَـٰلِكِ يَوْمِ ٱلدِّينِ",tl:"Maaliki Yawmid-Deen",tr:"Sovereign of the Day of Recompense.",gn:4,jz:1,pg:1},{num:5,ar:"إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",tl:"Iyyaaka na'budu wa lyyaaka nasta'een",tr:"It is You we worship and You we ask for help.",gn:5,jz:1,pg:1},{num:6,ar:"ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ",tl:"Ihdinas-Siraatal-Mustaqeem",tr:"Guide us to the straight path –",gn:6,jz:1,pg:1},{num:7,ar:"صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ",tl:"Siraatal-lazeena an'amta 'alaihim ghayril-maghdoobi 'alaihim wa lad-daaalleen",tr:"The path of those upon whom You have bestowed favor, not of those who have earned [Your] anger or of those who are astray.",gn:7,jz:1,pg:1}],
-    112:[{num:1,ar:"قُلْ هُوَ ٱللَّهُ أَحَدٌ",tl:"Qul huwal laahu ahad",tr:"Say, 'He is Allah, [who is] One,'",gn:6222,jz:30,pg:604},{num:2,ar:"ٱللَّهُ ٱلصَّمَدُ",tl:"Allahus-samad",tr:"Allah, the Eternal Refuge.",gn:6223,jz:30,pg:604},{num:3,ar:"لَمْ يَلِدْ وَلَمْ يُولَدْ",tl:"Lam yalid wa lam yoolad",tr:"He neither begets nor is born,",gn:6224,jz:30,pg:604},{num:4,ar:"وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ",tl:"Wa lam yakul-lahu kufuwan ahad",tr:"Nor is there to Him any equivalent.",gn:6225,jz:30,pg:604}],
-    113:[{num:1,ar:"قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ",tl:"Qul a'udhu bi Rabbil-falaq",tr:"Say, 'I seek refuge in the Lord of daybreak'",gn:6226,jz:30,pg:604},{num:2,ar:"مِن شَرِّ مَا خَلَقَ",tl:"Min sharri ma khalaq",tr:"From the evil of that which He created",gn:6227,jz:30,pg:604},{num:3,ar:"وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ",tl:"Wa min sharri ghasiqin idha waqab",tr:"And from the evil of darkness when it settles",gn:6228,jz:30,pg:604},{num:4,ar:"وَمِن شَرِّ ٱلنَّفَّـٰثَـٰتِ فِى ٱلْعُقَدِ",tl:"Wa min sharrin-naffaathaati fil 'uqad",tr:"And from the evil of the blowers in knots",gn:6229,jz:30,pg:604},{num:5,ar:"وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",tl:"Wa min sharri haasidin idha hasad",tr:"And from the evil of an envier when he envies.",gn:6230,jz:30,pg:604}],
-    114:[{num:1,ar:"قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ",tl:"Qul a'udhu bi Rabbin-naas",tr:"Say, 'I seek refuge in the Lord of mankind,'",gn:6231,jz:30,pg:604},{num:2,ar:"مَلِكِ ٱلنَّاسِ",tl:"Malikin-naas",tr:"The Sovereign of mankind,",gn:6232,jz:30,pg:604},{num:3,ar:"إِلَـٰهِ ٱلنَّاسِ",tl:"Ilaahin-naas",tr:"The God of mankind,",gn:6233,jz:30,pg:604},{num:4,ar:"مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ",tl:"Min sharril waswaasil khannaas",tr:"From the evil of the retreating whisperer –",gn:6234,jz:30,pg:604},{num:5,ar:"ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ",tl:"Alladhee yuwaswisu fee sudoorin-naas",tr:"Who whispers in the breasts of mankind –",gn:6235,jz:30,pg:604},{num:6,ar:"مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ",tl:"Minal jinnati wannaas",tr:"From among the jinn and mankind.",gn:6236,jz:30,pg:604}],
-    103:[{num:1,ar:"وَٱلْعَصْرِ",tl:"Wal-'asr",tr:"By time,",gn:6205,jz:30,pg:601},{num:2,ar:"إِنَّ ٱلْإِنسَـٰنَ لَفِى خُسْرٍ",tl:"Innal-insaana lafee khusr",tr:"Indeed, mankind is in loss,",gn:6206,jz:30,pg:601},{num:3,ar:"إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّـٰلِحَـٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ",tl:"Illal-lazeena aamanoo wa 'amilus-saalihaati wa tawaassaw bilhaqqi wa tawaassaw bis-sabr",tr:"Except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience.",gn:6207,jz:30,pg:601}],
-    108:[{num:1,ar:"إِنَّآ أَعْطَيْنَـٰكَ ٱلْكَوْثَرَ",tl:"Innaa a'taynakal kawthar",tr:"Indeed, We have granted you al-Kawthar.",gn:6216,jz:30,pg:602},{num:2,ar:"فَصَلِّ لِرَبِّكَ وَٱنْحَرْ",tl:"Fasalli li Rabbika wanhar",tr:"So pray to your Lord and sacrifice [to Him alone].",gn:6217,jz:30,pg:602},{num:3,ar:"إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ",tl:"Inna shaani'aka huwal abtar",tr:"Indeed, your enemy is the one cut off.",gn:6218,jz:30,pg:602}],
-    110:[{num:1,ar:"إِذَا جَآءَ نَصْرُ ٱللَّهِ وَٱلْفَتْحُ",tl:"Idha jaa'a nasrullahi wal-fath",tr:"When the victory of Allah has come and the conquest,",gn:6219,jz:30,pg:603},{num:2,ar:"وَرَأَيْتَ ٱلنَّاسَ يَدْخُلُونَ فِى دِينِ ٱللَّهِ أَفْوَاجًۭا",tl:"Wa ra-aytan naasa yadkhuloona fee deenil laahi afwaaja",tr:"And you see the people entering into the religion of Allah in multitudes,",gn:6220,jz:30,pg:603},{num:3,ar:"فَسَبِّحْ بِحَمْدِ رَبِّكَ وَٱسْتَغْفِرْهُ إِنَّهُۥ كَانَ تَوَّابًۢا",tl:"Fasabbih bihamdi Rabbika wastaghfirh innahu kaana tawwaaba",tr:"Then exalt [Him] with praise of your Lord and ask forgiveness of Him. Indeed, He is ever Accepting of repentance.",gn:6221,jz:30,pg:603}],
-    109:[{num:1,ar:"قُلْ يَـٰٓأَيُّهَا ٱلْكَـٰفِرُونَ",tl:"Qul yaa ayyuhal kaafiroon",tr:"Say, 'O disbelievers,'",gn:6210,jz:30,pg:603},{num:2,ar:"لَآ أَعْبُدُ مَا تَعْبُدُونَ",tl:"Laa a'budu ma ta'budoon",tr:"I do not worship what you worship.",gn:6211,jz:30,pg:603},{num:3,ar:"وَلَآ أَنتُمْ عَـٰبِدُونَ مَآ أَعْبُدُ",tl:"Wa laa antum 'aabidoona maa a'bud",tr:"Nor are you worshippers of what I worship.",gn:6212,jz:30,pg:603},{num:4,ar:"وَلَآ أَنَا۠ عَابِدٌۭ مَّا عَبَدتُّمْ",tl:"Wa laa ana 'abidum ma 'abadtum",tr:"Nor will I be a worshipper of what you worship.",gn:6213,jz:30,pg:603},{num:5,ar:"وَلَآ أَنتُمْ عَـٰبِدُونَ مَآ أَعْبُدُ",tl:"Wa laa antum 'aabidoona maa a'bud",tr:"Nor will you be worshippers of what I worship.",gn:6214,jz:30,pg:603},{num:6,ar:"لَكُمْ دِينُكُمْ وَلِىَ دِينِ",tl:"Lakum deenukum waliya deen",tr:"For you is your religion, and for me is my religion.",gn:6215,jz:30,pg:603}],
-    36:[{num:1,ar:"يسٓ",tl:"Yaa-Seeen",tr:"Ya, Sin.",gn:3462,jz:22,pg:440},{num:2,ar:"وَٱلْقُرْءَانِ ٱلْحَكِيمِ",tl:"Wal-Qur-aanil-Hakeem",tr:"By the wise Quran.",gn:3463,jz:22,pg:440},{num:3,ar:"إِنَّكَ لَمِنَ ٱلْمُرْسَلِينَ",tl:"Innaka laminal mursaleen",tr:"Indeed you, [O Muhammad], are from among the messengers,",gn:3464,jz:22,pg:440},{num:4,ar:"عَلَىٰ صِرَٰطٍۢ مُّسْتَقِيمٍۢ",tl:"'Alaa siraatim mustaqeem",tr:"On a straight path.",gn:3465,jz:22,pg:440},{num:5,ar:"تَنزِيلَ ٱلْعَزِيزِ ٱلرَّحِيمِ",tl:"Tanzeelal 'Azeezir-Raheem",tr:"[This is] a revelation of the Exalted in Might, the Merciful,",gn:3466,jz:22,pg:440}],
-    67:[{num:1,ar:"تَبَـٰرَكَ ٱلَّذِى بِيَدِهِ ٱلْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَىْءٍۢ قَدِيرٌ",tl:"Tabaarakal lazee biyadihil mulku wa huwa 'alaa kulli shai-in qadeer",tr:"Blessed is He in whose hand is dominion, and He is over all things competent –",gn:5242,jz:29,pg:562},{num:2,ar:"ٱلَّذِى خَلَقَ ٱلْمَوْتَ وَٱلْحَيَوٰةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًۭا وَهُوَ ٱلْعَزِيزُ ٱلْغَفُورُ",tl:"Allazee khalaqal mawta wal hayaata liyabluwakum ayyukum ahsanu 'amalaa wa huwal 'Azeezul Ghafoor",tr:"[He] who created death and life to test you [as to] which of you is best in deed – and He is the Exalted in Might, the Forgiving –",gn:5243,jz:29,pg:562}],
-    55:[{num:1,ar:"ٱلرَّحْمَـٰنُ",tl:"Ar-Rahmaan",tr:"The Most Merciful",gn:5093,jz:27,pg:531},{num:2,ar:"عَلَّمَ ٱلْقُرْءَانَ",tl:"'Allamal-Qur-aan",tr:"Taught the Quran,",gn:5094,jz:27,pg:531},{num:3,ar:"خَلَقَ ٱلْإِنسَـٰنَ",tl:"Khalaqal-insaan",tr:"Created man,",gn:5095,jz:27,pg:531},{num:4,ar:"عَلَّمَهُ ٱلْبَيَانَ",tl:"'Allamahul-bayaan",tr:"[And] taught him eloquence.",gn:5096,jz:27,pg:531},{num:5,ar:"ٱلشَّمْسُ وَٱلْقَمَرُ بِحُسْبَانٍۢ",tl:"Ash-shamsu wal qamaru bi husbaan",tr:"The sun and the moon [move] by precise calculation,",gn:5097,jz:27,pg:531}],
-    97:[{num:1,ar:"إِنَّآ أَنزَلْنَـٰهُ فِى لَيْلَةِ ٱلْقَدْرِ",tl:"Innaa anzalnaahu fee lailatil qadr",tr:"Indeed, We sent it [the Quran] down during the Night of Decree.",gn:6188,jz:30,pg:598},{num:2,ar:"وَمَآ أَدْرَىٰكَ مَا لَيْلَةُ ٱلْقَدْرِ",tl:"Wa maa adraaka ma lailatul qadr",tr:"And what can make you know what the Night of Decree is?",gn:6189,jz:30,pg:598},{num:3,ar:"لَيْلَةُ ٱلْقَدْرِ خَيْرٌۭ مِّنْ أَلْفِ شَهْرٍۢ",tl:"Lailatul qadri khairum min alfi shahr",tr:"The Night of Decree is better than a thousand months.",gn:6190,jz:30,pg:598},{num:4,ar:"تَنَزَّلُ ٱلْمَلَـٰٓئِكَةُ وَٱلرُّوحُ فِيهَا بِإِذْنِ رَبِّهِم مِّن كُلِّ أَمْرٍۢ",tl:"Tanazzalul malaa-ikatu war-Roohu feeha bi-idhni Rabbihim min kulli amr",tr:"The angels and the Spirit descend therein by permission of their Lord for every matter.",gn:6191,jz:30,pg:598},{num:5,ar:"سَلَـٰمٌ هِىَ حَتَّىٰ مَطْلَعِ ٱلْفَجْرِ",tl:"Salaamun hiya hattaa matla'il fajr",tr:"Peace it is until the emergence of dawn.",gn:6192,jz:30,pg:598}],
-    102:[{num:1,ar:"أَلْهَىٰكُمُ ٱلتَّكَاثُرُ",tl:"Alhaakumut-takaathur",tr:"Competition in [worldly] increase diverts you",gn:6198,jz:30,pg:600},{num:2,ar:"حَتَّىٰ زُرْتُمُ ٱلْمَقَابِرَ",tl:"Hattaa zurtumul-maqaabir",tr:"Until you visit the graveyards.",gn:6199,jz:30,pg:600},{num:3,ar:"كَلَّا سَوْفَ تَعْلَمُونَ",tl:"Kalla sawfa ta'lamoon",tr:"No! You are going to know.",gn:6200,jz:30,pg:600},{num:4,ar:"ثُمَّ كَلَّا سَوْفَ تَعْلَمُونَ",tl:"Thumma kalla sawfa ta'lamoon",tr:"Then no! You are going to know.",gn:6201,jz:30,pg:600},{num:5,ar:"كَلَّا لَوْ تَعْلَمُونَ عِلْمَ ٱلْيَقِينِ",tl:"Kalla law ta'lamoona 'ilmal yaqeen",tr:"No! If you only knew with knowledge of certainty...",gn:6202,jz:30,pg:600},{num:6,ar:"لَتَرَوُنَّ ٱلْجَحِيمَ",tl:"Latarawunnal jaheem",tr:"You will surely see the Hellfire.",gn:6203,jz:30,pg:600},{num:7,ar:"ثُمَّ لَتَرَوُنَّهَا عَيْنَ ٱلْيَقِينِ",tl:"Thumma latarawunnaha 'ainal yaqeen",tr:"Then you will surely see it with the eye of certainty.",gn:6203,jz:30,pg:600},{num:8,ar:"ثُمَّ لَتُسْـَٔلُنَّ يَوْمَئِذٍ عَنِ ٱلنَّعِيمِ",tl:"Thumma latus-alunna yawma-idhin 'anin-na'eem",tr:"Then you will surely be asked that Day about pleasure.",gn:6204,jz:30,pg:600}],
-    104:[{num:1,ar:"وَيْلٌۭ لِّكُلِّ هُمَزَةٍۢ لُّمَزَةٍ",tl:"Waylul-likulli humazatil-lumaza",tr:"Woe to every scorner and mocker",gn:6208,jz:30,pg:601},{num:2,ar:"ٱلَّذِى جَمَعَ مَالًۭا وَعَدَّدَهُۥ",tl:"Allazee jama'a maalan wa 'addadah",tr:"Who collects wealth and [continuously] counts it.",gn:6209,jz:30,pg:601},{num:3,ar:"يَحْسَبُ أَنَّ مَالَهُۥٓ أَخْلَدَهُۥ",tl:"Yahsabu anna maalahu akhladah",tr:"He thinks that his wealth will make him immortal.",gn:6209,jz:30,pg:601},{num:4,ar:"كَلَّا لَيُنۢبَذَنَّ فِى ٱلْحُطَمَةِ",tl:"Kalla la-yunbadhanna fil hutamah",tr:"No! He will surely be thrown into the Crusher.",gn:6209,jz:30,pg:601},{num:5,ar:"وَمَآ أَدْرَىٰكَ مَا ٱلْحُطَمَةُ",tl:"Wa maa adraaka mal hutamah",tr:"And what can make you know what the Crusher is?",gn:6209,jz:30,pg:601},{num:6,ar:"نَارُ ٱللَّهِ ٱلْمُوقَدَةُ",tl:"Naarul laahil-mooqadah",tr:"It is the fire of Allah, [eternally] fueled,",gn:6209,jz:30,pg:601},{num:7,ar:"ٱلَّتِى تَطَّلِعُ عَلَى ٱلْأَفْـِٔدَةِ",tl:"Allatee tattali'u 'alal af'idah",tr:"Which mounts directed at the hearts.",gn:6209,jz:30,pg:601},{num:8,ar:"إِنَّهَا عَلَيْهِم مُّؤْصَدَةٌۭ",tl:"Innaha 'alaihim mu'sadah",tr:"Indeed, it [i.e., Hellfire] will be closed down upon them",gn:6209,jz:30,pg:601},{num:9,ar:"فِى عَمَدٍۢ مُّمَدَّدَةٍۭ",tl:"Fee 'amadim mumaddadah",tr:"In extended columns.",gn:6209,jz:30,pg:601}],
-    105:[{num:1,ar:"أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَـٰبِ ٱلْفِيلِ",tl:"Alam tara kaifa fa'ala Rabbuka bi-ashaabil feel",tr:"Have you not considered how your Lord dealt with the companions of the elephant?",gn:6210,jz:30,pg:601},{num:2,ar:"أَلَمْ يَجْعَلْ كَيْدَهُمْ فِى تَضْلِيلٍۢ",tl:"Alam yaj'al kaidahum fee tadleel",tr:"Did He not make their plan into misguidance?",gn:6211,jz:30,pg:601},{num:3,ar:"وَأَرْسَلَ عَلَيْهِمْ طَيْرًا أَبَابِيلَ",tl:"Wa arsala 'alaihim tairan abaabeel",tr:"And He sent against them birds in flocks,",gn:6212,jz:30,pg:601},{num:4,ar:"تَرْمِيهِم بِحِجَارَةٍۢ مِّن سِجِّيلٍۢ",tl:"Tarmeehim bihijaaratim min sijjeel",tr:"Striking them with stones of hard clay,",gn:6213,jz:30,pg:601},{num:5,ar:"فَجَعَلَهُمْ كَعَصْفٍۢ مَّأْكُولٍۭ",tl:"Faja'alahum ka'asfim ma'kool",tr:"And He made them like eaten straw.",gn:6214,jz:30,pg:601}],
-    106:[{num:1,ar:"لِإِيلَـٰفِ قُرَيْشٍ",tl:"Li-eelaafi Quraish",tr:"For the accustomed security of the Quraysh –",gn:6215,jz:30,pg:602},{num:2,ar:"إِۦلَـٰفِهِمْ رِحْلَةَ ٱلشِّتَآءِ وَٱلصَّيْفِ",tl:"Elaafihim rihlatash-shitaa-i was-saif",tr:"Their accustomed security [in] the caravan of winter and summer –",gn:6215,jz:30,pg:602},{num:3,ar:"فَلْيَعْبُدُوا۟ رَبَّ هَـٰذَا ٱلْبَيْتِ",tl:"Fal ya'budoo Rabba haadhal-bait",tr:"Let them worship the Lord of this House,",gn:6215,jz:30,pg:602},{num:4,ar:"ٱلَّذِىٓ أَطْعَمَهُم مِّن جُوعٍۢ وَءَامَنَهُم مِّنْ خَوْفٍۭ",tl:"Alladhee at'amahum min joo'in wa aamanahum min khawf",tr:"Who has fed them, [saving them] from hunger and made them safe, [saving them] from fear.",gn:6215,jz:30,pg:602}],
-    107:[{num:1,ar:"أَرَءَيْتَ ٱلَّذِى يُكَذِّبُ بِٱلدِّينِ",tl:"Ara-aytal ladhee yukadhdhibu bid-deen",tr:"Have you seen the one who denies the Recompense?",gn:6216,jz:30,pg:602},{num:2,ar:"فَذَٰلِكَ ٱلَّذِى يَدُعُّ ٱلْيَتِيمَ",tl:"Fa-dhaalikal ladhee yadu''ul yateem",tr:"For that is the one who drives away the orphan",gn:6216,jz:30,pg:602},{num:3,ar:"وَلَا يَحُضُّ عَلَىٰ طَعَامِ ٱلْمِسْكِينِ",tl:"Wa laa yahuddu 'alaa ta'aamil miskeen",tr:"And does not encourage the feeding of the poor.",gn:6216,jz:30,pg:602},{num:4,ar:"فَوَيْلٌۭ لِّلْمُصَلِّينَ",tl:"Fa wailul-lil musalleen",tr:"So woe to those who pray",gn:6216,jz:30,pg:602},{num:5,ar:"ٱلَّذِينَ هُمْ عَن صَلَاتِهِمْ سَاهُونَ",tl:"Alladhina hum 'an salaatihim saahoon",tr:"[But] who are heedless of their prayer –",gn:6216,jz:30,pg:602},{num:6,ar:"ٱلَّذِينَ هُمْ يُرَآءُونَ",tl:"Alladheena hum yuraa-oon",tr:"Those who make show [of their deeds]",gn:6216,jz:30,pg:602},{num:7,ar:"وَيَمْنَعُونَ ٱلْمَاعُونَ",tl:"Wa yamna'oonal maa'oon",tr:"And withhold [simple] assistance.",gn:6216,jz:30,pg:602}],
-    111:[{num:1,ar:"تَبَّتْ يَدَآ أَبِى لَهَبٍۢ وَتَبَّ",tl:"Tabbat yadaa abee Lahabin wa tabb",tr:"May the hands of Abu Lahab be ruined, and ruined is he.",gn:6219,jz:30,pg:603},{num:2,ar:"مَآ أَغْنَىٰ عَنْهُ مَالُهُۥ وَمَا كَسَبَ",tl:"Maa aghnaa 'anhu maaluhu wa ma kasab",tr:"His wealth will not avail him or that which he gained.",gn:6220,jz:30,pg:603},{num:3,ar:"سَيَصْلَىٰ نَارًۭا ذَاتَ لَهَبٍۢ",tl:"Sa-yaslaa naaran dhaata lahab",tr:"He will [enter to] burn in a Fire of [blazing] flame",gn:6221,jz:30,pg:603},{num:4,ar:"وَٱمْرَأَتُهُۥ حَمَّالَةَ ٱلْحَطَبِ",tl:"Wam-ra-atuhu hammaalatal hatab",tr:"And his wife [as well] – the carrier of firewood.",gn:6221,jz:30,pg:603},{num:5,ar:"فِى جِيدِهَا حَبْلٌۭ مِّن مَّسَدٍۭ",tl:"Fee jeedihaa hablum mim-masad",tr:"Around her neck is a rope of [twisted] fiber.",gn:6221,jz:30,pg:603}],
-    2:[{num:1,ar:"الٓمٓ",tl:"Alif-Laam-Meem",tr:"Alif, Lam, Mim.",gn:8,jz:1,pg:2},{num:2,ar:"ذَٰلِكَ ٱلْكِتَـٰبُ لَا رَيْبَ فِيهِ هُدًۭى لِّلْمُتَّقِينَ",tl:"Dhaalikal Kitaabu laa raiba feeh; hudal lilmuttaqeen",tr:"This is the Book about which there is no doubt, a guidance for those conscious of Allah –",gn:9,jz:1,pg:2},{num:3,ar:"ٱلَّذِينَ يُؤْمِنُونَ بِٱلْغَيْبِ وَيُقِيمُونَ ٱلصَّلَوٰةَ وَمِمَّا رَزَقْنَـٰهُمْ يُنفِقُونَ",tl:"Allazeena yu'minoona bilghaibi wa yuqeemoonas-salaata wa mimmaa razaqnaahum yunfiqoon",tr:"Who believe in the unseen, establish prayer, and spend out of what We have provided for them,",gn:10,jz:1,pg:2},{num:4,ar:"وَٱلَّذِينَ يُؤْمِنُونَ بِمَآ أُنزِلَ إِلَيْكَ وَمَآ أُنزِلَ مِن قَبْلِكَ وَبِٱلْـَٔاخِرَةِ هُمْ يُوقِنُونَ",tl:"Wallazeena yu'minoona bimaa unzila ilaika wa maa unzila min qablika wa bil-aakhirati hum yooqinoon",tr:"And who believe in what has been revealed to you, [O Muhammad], and what was revealed before you, and of the Hereafter they are certain [in faith].",gn:11,jz:1,pg:2},{num:5,ar:"أُو۟لَـٰٓئِكَ عَلَىٰ هُدًۭى مِّن رَّبِّهِمْ وَأُو۟لَـٰٓئِكَ هُمُ ٱلْمُفْلِحُونَ",tl:"Ulaa-ika 'alaa hudam mir-Rabbihim wa ulaa-ika humul muflihoon",tr:"Those are upon [right] guidance from their Lord, and it is those who are the successful.",gn:12,jz:1,pg:2}],
-  };
-
-  const openSurah=async(s)=>{setLd(true);setFetchErr(false);setVrs([]);setTrVrs([]);setTrVrs2([]);setSurah(s);setTab("read");setMushafPage(SURAH_PAGES[s.n]||1);window.scrollTo(0,0);
+  const openId=useRef(0);
+  const openSurah=async(s)=>{const id=++openId.current;stopA();setLd(true);setFetchErr(false);setVrs([]);setTrVrs([]);setTrVrs2([]);setSurah(s);setTab("read");setMushafPage(SURAH_PAGES[s.n]||1);window.scrollTo(0,0);
+    // Translations and transliteration are optional: the Quran text never waits on them.
+    const edition=async(ed)=>{try{const d=await(await fetch(`${API}/surah/${s.n}/${ed}`)).json();const a=d.data?.ayahs||[];return d.code===200&&a.length===s.v?a:[]}catch{return[]}};
     try{
-      const[ar,tr]=await Promise.all([fetch(`${API}/surah/${s.n}/editions/quran-uthmani,en.transliteration`),fetch(`${API}/surah/${s.n}/${lang.id}`)]);
-      const ad=await ar.json(),td=await tr.json();
-      if(ad.code===200){const a=ad.data[0]?.ayahs||[],tl=ad.data[1]?.ayahs||[];setVrs(a.map((x,i)=>({num:x.numberInSurah,ar:x.text,tl:tl[i]?.text||"",gn:x.number,jz:x.juz,pg:x.page,sj:x.sajda})));if(td.code===200)setTrVrs(td.data?.ayahs||[])}
-      else throw new Error("API error");
-      if(lang2){const t2=await fetch(`${API}/surah/${s.n}/${lang2.id}`);const d2=await t2.json();if(d2.code===200)setTrVrs2(d2.data?.ayahs||[])}
-    }catch(e){
-      // Use offline fallback if available
-      if(OFFLINE[s.n]){
-        setVrs(OFFLINE[s.n]);
-        setTrVrs(OFFLINE[s.n].map(v=>({text:v.tr})));
-        setFetchErr(false);
-      }else{setFetchErr(true)}
-    }
-    if(!readSurahs.includes(s.n))setReadSurahs(p=>[...p,s.n]);
+      const[ar,tl]=await Promise.all([quranApi(`surah=${s.n}`),edition("en.transliteration")]);
+      if(id!==openId.current)return;
+      setVrs(ar.verses.map((x,i)=>({num:x.num,ar:x.text,plain:x.plain,tl:tl[i]?.text||"",jz:x.juz,sj:x.sajdah})));
+      if(!readSurahs.includes(s.n))setReadSurahs(p=>[...p,s.n]);
+    }catch(e){if(id!==openId.current)return;setFetchErr(true)}
     setLd(false);
   };
-  useEffect(()=>{if(!surah)return;(async()=>{try{const r=await fetch(`${API}/surah/${surah.n}/${lang.id}`);const d=await r.json();if(d.code===200)setTrVrs(d.data?.ayahs||[])}catch{}})()},[lang]);
-  useEffect(()=>{if(!surah||!lang2){setTrVrs2([]);return}(async()=>{try{const r=await fetch(`${API}/surah/${surah.n}/${lang2.id}`);const d=await r.json();if(d.code===200)setTrVrs2(d.data?.ayahs||[])}catch{}})()},[lang2]);
+  useEffect(()=>{if(!surah)return;let on=true;setTrVrs([]);(async()=>{try{const r=await fetch(`${API}/surah/${surah.n}/${lang.id}`);const d=await r.json();if(on&&d.code===200&&d.data?.ayahs?.length===surah.v)setTrVrs(d.data.ayahs)}catch{}})();return()=>{on=false}},[surah,lang]);
+  useEffect(()=>{if(!surah||!lang2){setTrVrs2([]);return}let on=true;setTrVrs2([]);(async()=>{try{const r=await fetch(`${API}/surah/${surah.n}/${lang2.id}`);const d=await r.json();if(on&&d.code===200&&d.data?.ayahs?.length===surah.v)setTrVrs2(d.data.ayahs)}catch{}})();return()=>{on=false}},[surah,lang2]);
 
-  useEffect(()=>{if(!audio)return;const t=()=>{setProg(audio.currentTime);setDur(audio.duration||0)};const e=()=>{setPlaying(null);setProg(0)};audio.addEventListener("timeupdate",t);audio.addEventListener("ended",e);return()=>{audio.removeEventListener("timeupdate",t);audio.removeEventListener("ended",e)}},[audio]);
-  const playV=(v,cr)=>{if(!audio)return;const r=cr||rec.id;const k=`${surah?.n||0}:${v.num}`;
-    if(playing===k){audio.pause();setPlaying(null);return}
-    const url=audioSrc(r,surah?.n||1,v.num);
-    audio.src=url;
-    audio.load();
-    const p=audio.play();
-    if(p&&p.catch)p.catch(e=>console.log("Audio error:",e,url));
-    setPlaying(k);
+  // Recitation. `playing` is the ayah being recited ("2:255"); a Mushaf page queues several.
+  const queue=useRef([]);const [pagePlay,setPagePlay]=useState(false);
+  const startAyah=(key,reciter)=>{const[sn,vn]=key.split(":").map(Number);const url=audioSrc(reciter,sn,vn);
+    audio.src=url;audio.load();setProg(0);setPlaying(key);
+    const p=audio.play();if(p&&p.catch)p.catch(e=>{if(e.name!=="AbortError"){console.log("Audio error:",e,url);queue.current=[];setPagePlay(false);setPlaying(null)}});
   };
-  const stopA=()=>{if(audio){audio.pause();audio.currentTime=0}setPlaying(null);setProg(0)};
+  useEffect(()=>{if(!audio)return;const t=()=>{setProg(audio.currentTime);setDur(audio.duration||0)};
+    const e=()=>{const next=queue.current.shift();if(next)startAyah(next.key,next.reciter);else{setPagePlay(false);setPlaying(null);setProg(0)}};
+    audio.addEventListener("timeupdate",t);audio.addEventListener("ended",e);return()=>{audio.removeEventListener("timeupdate",t);audio.removeEventListener("ended",e)}},[audio]);
+  const stopA=()=>{queue.current=[];setPagePlay(false);if(audio){audio.pause()}setPlaying(null);setProg(0)};
+  const playV=(v,cr,sn)=>{if(!audio)return;const key=`${sn||surah?.n}:${v.num}`;const same=playing===key;stopA();if(!same)startAyah(key,cr||rec.id)};
+  const playPage=(data)=>{if(!audio)return;const was=pagePlay;stopA();if(was)return;
+    const starts=data.ayat.filter(a=>a.startsHere);const keys=(starts.length?starts:data.ayat).map(a=>a.key);
+    queue.current=keys.slice(1).map(key=>({key,reciter:rec.id}));setPagePlay(true);startAyah(keys[0],rec.id)};
 
-  const loadMood=async(mood)=>{setMoodMode(mood);setMoodLd(true);setMoodVerses([]);setTab("mood");try{const ps=MOODS[mood].verses.map(v=>fetch(`${API}/ayah/${v}/editions/quran-uthmani,en.sahih`).then(r=>r.json()));const rs=await Promise.all(ps);setMoodVerses(rs.filter(r=>r.code===200).map(r=>({ar:r.data[0].text,tr:r.data[1].text,ref:`${r.data[0].surah.englishName} ${r.data[0].numberInSurah}`,gn:r.data[0].number,num:r.data[0].numberInSurah})))}catch{}setMoodLd(false)};
+  const moodId=useRef(0);
+  const loadMood=async(mood)=>{const id=++moodId.current;setMoodMode(mood);setMoodLd(true);setMoodVerses([]);setTab("mood");
+    try{
+      const keys=MOODS[mood].verses;
+      const[ar,...tr]=await Promise.all([quranApi(`ayahs=${keys.join(",")}`),...keys.map(k=>fetch(`${API}/ayah/${k}/en.sahih`).then(r=>r.json()).catch(()=>null))]);
+      if(id!==moodId.current)return;
+      setMoodVerses(ar.verses.map((v,i)=>{const sn=Number(v.key.split(":")[0]);return{ar:v.text,tr:tr[i]?.code===200?tr[i].data.text:"",ref:`${SU[sn-1].e} ${v.num}`,sn,num:v.num}}));
+    }catch(e){console.log("Mood:",e.message)}
+    if(id===moodId.current)setMoodLd(false)};
 
   // Literal word search in a published translation. Never shows unrelated ayat as if they matched.
   const searchVerses=async(raw)=>{
@@ -298,7 +253,7 @@ export default function NoorApp() {
   return(
   <div style={{fontFamily:"'Manrope',sans-serif",minHeight:"100vh",background:T.bg,color:T.tx,overflowX:"hidden",width:"100%",transition:"background .5s,color .5s"}}>
     <style>{`@import url('https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Manrope:wght@300;400;500;600;700;800&display=swap');
-    @font-face{font-family:'UthmanicHafs';src:url('https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2') format('woff2');font-display:swap}
+    @font-face{font-family:'UthmanicHafs';src:url('https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2') format('woff2');font-display:block}
     *{margin:0;padding:0;box-sizing:border-box}html,body{overflow-x:hidden}
     ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:${T.bd};border-radius:2px}
     nav::-webkit-scrollbar{display:none}nav{scrollbar-width:none}
@@ -488,7 +443,7 @@ export default function NoorApp() {
       {daily&&<div onClick={()=>{const s=SU.find(x=>x.n===daily.sn);if(s)openSurah(s)}}
         style={{...crd,padding:"24px 18px",marginBottom:18,borderRadius:16,textAlign:"center",cursor:"pointer"}}>
         <div style={{fontSize:9,color:T.gd,textTransform:"uppercase",letterSpacing:3,fontWeight:700,marginBottom:10}}>✦ Verse of the Day ✦</div>
-        <div style={{fontFamily:"'Amiri Quran',serif",fontSize:"clamp(18px,4.5vw,28px)",lineHeight:2,direction:"rtl",marginBottom:10,color:T.arabicColor}}>{daily.ar}</div>
+        <div lang="ar" style={{fontFamily:QURAN_FONT,fontSize:"clamp(23px,5.6vw,32px)",lineHeight:2.25,direction:"rtl",maxWidth:760,margin:"0 auto 14px",color:T.arabicColor}}>{daily.ar}</div>
         <div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:14,fontStyle:"italic",color:T.trColor,lineHeight:1.7,maxWidth:600,margin:"0 auto 6px"}}>"{daily.tr}"</div>
         <div style={{fontSize:10.5,color:T.gd,fontWeight:600}}>— {daily.s} {daily.v}</div>
       </div>}
@@ -590,173 +545,20 @@ export default function NoorApp() {
           <button onClick={()=>setHifzMode(!hifzMode)} style={{...btn(hifzMode),borderColor:hifzMode?"#FF9800":T.bd}}>{IC.brain} Hifz</button>
         </div>}
       </div>}
-      {/* Bismillah — shown separately above verses (stripped from verse 1 text) */}
-      {readMode!=="mushaf"&&surah.n!==1&&surah.n!==9&&<div style={{textAlign:"center",fontFamily:"'UthmanicHafs','Amiri Quran',serif",fontSize:"clamp(20px,5vw,28px)",color:T.g,padding:"14px 0",marginBottom:12}}>بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>}
-      {ld?<div style={{textAlign:"center",padding:60,color:T.tx3}}><div style={{width:30,height:30,border:`3px solid ${T.bd}`,borderTopColor:T.g,borderRadius:"50%",animation:"spin .8s linear infinite",margin:"0 auto 12px"}}/>Loading {surah.e}...</div>:
+      {readMode!=="mushaf"&&surah.n!==1&&surah.n!==9&&<div lang="ar" dir="rtl" style={{textAlign:"center",fontFamily:QURAN_FONT,fontSize:"clamp(24px,6vw,32px)",lineHeight:2,color:T.g,padding:"8px 0",marginBottom:12}}>{BISMILLAH}</div>}
+      {readMode==="mushaf"?<MushafPage page={mushafPage} onPage={p=>{stopA();setMushafPage(p)}} surahs={SU} isDark={isDark} T={DARK} icons={IC} quranFont={QURAN_FONT} bismillah={BISMILLAH} playing={pagePlay} onPlay={playPage}/>:
+      ld?<div style={{textAlign:"center",padding:60,color:T.tx3}}><div style={{width:30,height:30,border:`3px solid ${T.bd}`,borderTopColor:T.g,borderRadius:"50%",animation:"spin .8s linear infinite",margin:"0 auto 12px"}}/>Loading {surah.e}...</div>:
       fetchErr?<div style={{textAlign:"center",padding:50,color:T.tx3}}>
         <div style={{fontSize:18,marginBottom:8}}>📡</div>
-        <div style={{fontSize:13,fontWeight:600,color:T.tx,marginBottom:6}}>Surah not available offline</div>
-        <div style={{fontSize:11,marginBottom:14,lineHeight:1.6}}>This surah requires an internet connection. In the preview environment, API calls are sandboxed. When deployed to a real browser or app, all 114 surahs will load instantly.</div>
+        <div style={{fontSize:13,fontWeight:600,color:T.tx,marginBottom:6}}>This surah couldn't be loaded</div>
+        <div style={{fontSize:12,marginBottom:14,lineHeight:1.6}}>Check your connection and try again.</div>
         <button onClick={()=>openSurah(surah)} style={{...btn(true),background:DARK.em,color:"white",borderColor:DARK.em,padding:"8px 20px",fontSize:12}}>↻ Retry</button>
-        <div style={{fontSize:10,color:T.tx3,marginTop:12}}>Tip: Try Al-Fatihah, Al-Ikhlas, Ya-Sin, Al-Mulk, Al-Qadr, or any Juz 30 surah — these work offline</div>
       </div>:
       vrs.length===0?<div style={{textAlign:"center",padding:50,color:T.tx3}}>No verses loaded. <button onClick={()=>openSurah(surah)} style={{...btn(true),background:DARK.em,color:"white",borderColor:DARK.em,marginTop:8}}>Retry</button></div>:<div>
-      {OFFLINE[surah.n]&&surah.v>vrs.length&&<div style={{padding:"10px 14px",marginBottom:12,borderRadius:8,background:`${T.g}0A`,border:`1px solid ${T.g}15`,fontSize:10.5,color:T.tx2,textAlign:"center"}}>
-        Showing {vrs.length} of {surah.v} verses (offline preview) · Full surah loads when deployed with internet
-      </div>}
-
-      {/* ══ MUSHAF MODE — LIVE QPC V2 (same rendering as Quran.com) ══ */}
-      {readMode==="mushaf"&&(()=>{
-        const pg = mushafPage;
-        const jz = vrs[0]?.jz || surah.j;
-        
-        const mt = isDark ? "#4E5E70" : "#8B7D5E";
-        const mk = isDark ? "#B89B3E" : "#7A5C10";
-        const bd = isDark ? "#141E2A" : "#D8D0C0";
-        const hd = isDark ? "#060A10" : "#EDE5D4";
-        const tx = isDark ? "#DDD6C4" : "#1C1C1C";
-        const endColor = isDark ? "#B89B3E" : "#7A5C10";
-
-        let pageSurah = surah.a;
-        for (let i=114; i>=1; i--) { if (SURAH_PAGES[i] <= pg) { pageSurah = SU[i-1].a; break; } }
-
-        const goPrev = () => { if (pg > 1) { setMushafPage(pg - 1); window.scrollTo(0,0); } };
-        const goNext = () => { if (pg < 604) { setMushafPage(pg + 1); window.scrollTo(0,0); } };
-        
-        // Image fallback URL
-        const imgUrl = (p) => `https://raw.githubusercontent.com/nichealpham/Quran-Page-Image/master/images/page${String(p).padStart(3,"0")}.png`;
-
-        // Collect unique page numbers for font loading
-        const fontPages = new Set([pg]);
-        if (mushafLines) mushafLines.forEach(line => line.forEach(w => fontPages.add(w.page)));
-        const fontStyles = [...fontPages].map(p => 
-          `@font-face{font-family:'qpc-p${p}';src:url('${QF_FONTS}/p${p}.woff2') format('woff2');font-display:block}`
-        ).join("\n");
-
-        return (
-          <div style={{background:isDark?"#080D14":"#F5F0E2",borderRadius:10,overflow:"hidden",border:`1px solid ${bd}`}}>
-            <style>{fontStyles}</style>
-            
-            {/* Page Header with audio play */}
-            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"7px 16px",borderBottom:`1px solid ${bd}`,background:hd}}>
-              <span style={{fontSize:10,color:mt,fontFamily:"'Manrope'",fontWeight:600}}>Juz {jz}</span>
-              <div style={{display:"flex",alignItems:"center",gap:8}}>
-                <span style={{fontFamily:"'UthmanicHafs','Amiri Quran',serif",fontSize:14,color:mk}}>{pageSurah}</span>
-                <button onClick={()=>{
-                  if(!audio)return;
-                  if(playing==="mushaf-full"){audio.pause();setPlaying(null);return}
-                  audio.src=`https://everyayah.com/data/${AUDIO_RECITERS[rec.id]||"Alafasy_128kbps"}/${String(surah.n).padStart(3,"0")}001.mp3`;
-                  audio.load();audio.play().catch(()=>{});setPlaying("mushaf-full");
-                  audio.onended=()=>{/* auto-play next ayah */
-                    const cur=parseInt(audio.src.match(/\d{3}(\d{3})\.mp3/)?.[1]||"0");
-                    if(cur<surah.v){const next=String(surah.n).padStart(3,"0")+String(cur+1).padStart(3,"0")+".mp3";
-                    audio.src=`https://everyayah.com/data/${AUDIO_RECITERS[rec.id]||"Alafasy_128kbps"}/${next}`;audio.load();audio.play().catch(()=>{})}
-                    else{setPlaying(null)}
-                  };
-                }} style={{width:24,height:24,borderRadius:"50%",border:"none",
-                  background:playing==="mushaf-full"?`linear-gradient(135deg,#e74c3c,#c0392b)`:`linear-gradient(135deg,${DARK.em},${DARK.el})`,
-                  color:"white",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",flexShrink:0}}>
-                  {playing==="mushaf-full"?IC.pause:IC.play}
-                </button>
-              </div>
-              <span style={{fontSize:10,color:mt,fontFamily:"'Manrope'",fontWeight:600}}>{pg}</span>
-            </div>
-
-            {/* ── MUSHAF PAGE ── */}
-            <div style={{minHeight:400,background:isDark?"#0B1018":"#FBF7EF",position:"relative"}}>
-              
-              {/* Loading state */}
-              {mushafLd&&<div style={{display:"flex",alignItems:"center",justifyContent:"center",padding:80}}>
-                <div style={{width:24,height:24,border:`3px solid ${bd}`,borderTopColor:mk,borderRadius:"50%",animation:"spin .8s linear infinite"}}/>
-              </div>}
-
-              {/* QPC V2 RENDERED — live from Quran Foundation API */}
-              {!mushafLd&&mushafLines&&<div style={{padding:"16px 8px 20px",direction:"rtl",overflow:"hidden"}}>
-                {mushafLines.map((line,li) => (
-                  <div key={li} style={{
-                    display:"flex",justifyContent:"center",flexWrap:"wrap",gap:0,
-                    direction:"rtl",
-                    minHeight:"2em",
-                    lineHeight:2.0,
-                    fontSize:"clamp(18px,5vw,32px)",
-                  }}>
-                    {line.map((word,wi) => (
-                      <span key={wi} style={{
-                        fontFamily:`'qpc-p${word.page}','UthmanicHafs','Amiri Quran',serif`,
-                        color:word.type==="end"?endColor:tx,
-                        fontSize:word.type==="end"?"0.68em":"inherit",
-                        verticalAlign:"baseline",
-                        display:"inline",
-                        padding:word.type==="end"?"0 1px":"0",
-                        position:word.type==="end"?"relative":"static",
-                        top:word.type==="end"?"0.3em":"0",
-                      }}>{word.code||""}</span>
-                    ))}
-                  </div>
-                ))}
-              </div>}
-
-              {/* IMAGE FALLBACK — when API unavailable */}
-              {!mushafLd&&!mushafLines&&<div style={{overflow:"hidden",position:"relative",minHeight:350}}>
-                <img src={imgUrl(pg)} alt={`Page ${pg}`}
-                  style={{width:"138%",marginLeft:"-19%",marginTop:"-4%",marginBottom:"-4%",display:"block",
-                    filter:isDark?"invert(0.92) hue-rotate(180deg) brightness(1.2) contrast(1.1) sepia(0.08)":"none"}}
-                  onError={(e)=>{e.target.style.display="none";e.target.nextSibling.style.display="block"}}/>
-                {/* TEXT FALLBACK — styled to resemble Mushaf layout */}
-                <div style={{display:"none",padding:"16px 10px",direction:"rtl",textAlign:"center"}}>
-                  {/* Bismillah */}
-                  {surah.n!==1&&surah.n!==9&&<div style={{fontFamily:"'UthmanicHafs','Amiri Quran',serif",
-                    fontSize:"clamp(18px,4.5vw,26px)",color:isDark?"#B89B3E":"#7A5C10",
-                    padding:"12px 0 16px",marginBottom:8,letterSpacing:2}}>
-                    بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
-                  </div>}
-                  {/* Verses — each on own line, centered */}
-                  {vrs.map((v,i)=>(
-                    <div key={v.num} style={{
-                      fontFamily:"'UthmanicHafs','Amiri Quran','Noto Naskh Arabic',serif",
-                      fontSize:"clamp(22px,6vw,36px)",
-                      lineHeight:2.3,
-                      color:isDark?"#DCD5C2":"#1C1C1C",
-                      padding:"2px 0",
-                    }}>
-                      {cleanAr(v.ar,surah.n,v.num)}{" "}
-                      <span style={{fontSize:"0.45em",color:isDark?"#B89B3E":"#7A5C10",verticalAlign:"middle"}}>
-                        {"\uFD3F"}{toArabicNum(v.num)}{"\uFD3E"}
-                      </span>
-                    </div>
-                  ))}
-                  <div style={{fontSize:10,color:mt,marginTop:14,paddingTop:10,borderTop:`1px solid ${bd}`}}>
-                    Page {pg}
-                  </div>
-                </div>
-              </div>}
-            </div>
-
-            {/* Page Navigation — RTL: right side = next page (forward), left side = prev page (back) */}
-            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 16px",borderTop:`1px solid ${bd}`,background:hd}}>
-              <button onClick={goPrev} disabled={pg<=1}
-                style={{display:"flex",alignItems:"center",gap:4,background:"none",border:"none",
-                  color:pg>1?mk:mt,fontSize:11,fontFamily:"'Manrope'",cursor:"pointer",fontWeight:600,opacity:pg>1?1:.3,padding:"4px 8px"}}>
-                {IC.left} Previous
-              </button>
-              <div style={{textAlign:"center"}}>
-                <span style={{fontSize:11,color:mk,fontWeight:700,fontFamily:"'Manrope'"}}>{pg}</span>
-                <span style={{fontSize:9,color:mt,fontFamily:"'Manrope'"}}> / 604</span>
-              </div>
-              <button onClick={goNext} disabled={pg>=604}
-                style={{display:"flex",alignItems:"center",gap:4,background:"none",border:"none",
-                  color:pg<604?mk:mt,fontSize:11,fontFamily:"'Manrope'",cursor:"pointer",fontWeight:600,opacity:pg<604?1:.3,padding:"4px 8px"}}>
-                Next {IC.right}
-              </button>
-            </div>
-          </div>
-        );
-      })()}
-
       {/* ══ MIXED MODE — Arabic + Translation, clean flow ══ */}
       {readMode==="mixed"&&vrs.map((v,i)=>{
         const tr=trVrs[i]?.text||"";
-        const arText=cleanAr(v.ar,surah.n,v.num);
+        const arText=v.ar;
         return(
           <div key={v.num} style={{marginBottom:6,padding:"14px 14px",background:T.cardBg,
             border:`1px solid ${playing===`${surah.n}:${v.num}`?DARK.em:T.bd}`,borderRadius:10,
@@ -768,7 +570,7 @@ export default function NoorApp() {
                 {toArabicNum(v.num)}
               </div>
               <div style={{flex:1,minWidth:0}}>
-                <div style={{fontFamily:"'UthmanicHafs','Amiri Quran',serif",fontSize:"clamp(18px,4.5vw,24px)",lineHeight:2,
+                <div style={{fontFamily:QURAN_FONT,fontSize:"clamp(23px,5.6vw,30px)",lineHeight:2.2,
                   direction:"rtl",textAlign:"right",color:T.arabicColor,marginBottom:8,overflowWrap:"anywhere"}}>{arText}</div>
                 {showTlit&&v.tl&&<div style={{fontFamily:"'Cormorant Garamond',serif",fontStyle:"italic",
                   fontSize:12.5,color:T.g,marginBottom:5,lineHeight:1.6,opacity:.8}}>{v.tl}</div>}
@@ -781,16 +583,16 @@ export default function NoorApp() {
       })}
 
       {/* ══ STUDY MODE — Full features, verse-by-verse ══ */}
-      {readMode==="study"&&vrs.map((v,i)=>{const k=`${surah.n}:${v.num}`;const isP=playing===k;const isB=bm.includes(k);const tr=trVrs[i]?.text||"";const tr2=trVrs2[i]?.text||"";const hasN=journal[k];const arText=cleanAr(v.ar,surah.n,v.num);const words=arText.split(/\s+/);
+      {readMode==="study"&&vrs.map((v,i)=>{const k=`${surah.n}:${v.num}`;const isP=playing===k;const isB=bm.includes(k);const tr=trVrs[i]?.text||"";const tr2=trVrs2[i]?.text||"";const hasN=journal[k];const arText=v.ar;const words=arText.split(/\s+/);
       return(<div key={k} style={{marginBottom:9,padding:16,...crd,borderRadius:12,borderColor:isP?DARK.em:T.bd,transition:"all .3s"}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
           <div style={{width:30,height:30,display:"flex",alignItems:"center",justifyContent:"center",background:`linear-gradient(135deg,${DARK.ed},${DARK.em})`,color:DARK.gl,borderRadius:"50%",fontSize:11,fontWeight:700}}>{v.num}</div>
           <div style={{display:"flex",gap:4}}><span style={{fontSize:9,color:T.gd,background:`${T.g}0A`,padding:"2px 6px",borderRadius:3,fontWeight:600}}>Juz {v.jz}</span>{v.sj&&<span style={{fontSize:9,color:DARK.el,background:`${DARK.el}12`,padding:"2px 6px",borderRadius:3,fontWeight:600}}>۩</span>}{hasN&&<span style={{fontSize:9,color:"#FF9800"}}>📝</span>}</div>
         </div>
-        {hifzMode?<div style={{fontFamily:"'UthmanicHafs','Amiri Quran',serif",fontSize:"clamp(20px,5vw,26px)",lineHeight:2.2,textAlign:"right",direction:"rtl",marginBottom:12,paddingBottom:12,borderBottom:`1px solid ${T.bd}`,display:"flex",flexWrap:"wrap",justifyContent:"flex-end",gap:"3px 8px"}}>
+        {hifzMode?<div style={{fontFamily:QURAN_FONT,fontSize:"clamp(24px,5.8vw,32px)",lineHeight:2.2,textAlign:"right",direction:"rtl",marginBottom:12,paddingBottom:12,borderBottom:`1px solid ${T.bd}`,display:"flex",flexWrap:"wrap",justifyContent:"flex-start",gap:"3px 8px"}}>
           {words.map((w,wi)=>{const h=hiddenWords[`${k}-${wi}`];return<span key={wi} onClick={()=>setHiddenWords(p=>({...p,[`${k}-${wi}`]:!p[`${k}-${wi}`]}))} style={{cursor:"pointer",padding:"1px 3px",borderRadius:3,background:h?`${T.g}15`:"transparent",color:h?"transparent":T.arabicColor,userSelect:"none"}}>{w}</span>})}
         </div>:
-        <div style={{fontFamily:"'UthmanicHafs','Amiri Quran',serif",fontSize:"clamp(20px,5vw,26px)",fontWeight:400,lineHeight:2.1,textAlign:"right",direction:"rtl",color:T.arabicColor,marginBottom:12,paddingBottom:12,borderBottom:`1px solid ${T.bd}`,wordBreak:"break-word",overflowWrap:"anywhere"}}>{arText}</div>}
+        <div style={{fontFamily:QURAN_FONT,fontSize:"clamp(24px,5.8vw,32px)",fontWeight:400,lineHeight:2.1,textAlign:"right",direction:"rtl",color:T.arabicColor,marginBottom:12,paddingBottom:12,borderBottom:`1px solid ${T.bd}`,wordBreak:"break-word",overflowWrap:"anywhere"}}>{arText}</div>}
         {showTlit&&v.tl&&<div style={{fontFamily:"'Cormorant Garamond',serif",fontStyle:"italic",fontSize:13.5,color:T.g,marginBottom:7,lineHeight:1.7,opacity:.85}}>{v.tl}</div>}
         {tr&&<div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:13.5,lineHeight:1.8,color:T.trColor,marginBottom:lang2?6:12}}>{lang2&&<span style={{fontSize:8.5,color:T.gd,fontWeight:600}}>{lang.f} </span>}{tr}</div>}
         {tr2&&<div style={{fontFamily:"'Cormorant Garamond',serif",fontSize:13.5,lineHeight:1.8,color:T.trColor,marginBottom:12,paddingTop:6,borderTop:`1px dashed ${T.bd}`,opacity:.8}}><span style={{fontSize:8.5,color:DARK.el,fontWeight:600}}>{lang2?.f} </span>{tr2}</div>}
@@ -798,7 +600,7 @@ export default function NoorApp() {
           <button onClick={()=>playV(v)} style={{width:32,height:32,borderRadius:"50%",border:"none",background:`linear-gradient(135deg,${DARK.em},${DARK.el})`,color:"white",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}>{isP?IC.pause:IC.play}</button>
           <button onClick={()=>setBm(p=>p.includes(k)?p.filter(b=>b!==k):[...p,k])} style={btn(isB)}>{IC.bm}</button>
           <button onClick={()=>{setEditingNote(editingNote===k?null:k);setNoteText(journal[k]||"")}} style={btn(editingNote===k||hasN)}>{IC.pen}</button>
-          <button onClick={()=>navigator.clipboard?.writeText(`${v.ar}\n${tr}\n— ${surah.e} ${v.num}`)} style={btn(false)}>Copy</button>
+          <button onClick={()=>navigator.clipboard?.writeText(`${v.plain}\n${tr}\n— ${surah.e} ${v.num}`)} style={btn(false)}>Copy</button>
         </div>
         {isP&&<div style={{marginTop:8,padding:"5px 9px",background:`${DARK.em}11`,borderRadius:5,fontSize:10.5,color:DARK.el,display:"flex",alignItems:"center",gap:5}}>{IC.hp} {rec.f} {rec.n}<span style={{marginLeft:"auto",fontSize:9.5,color:T.tx3}}>{ft(prog)}/{ft(dur)}</span></div>}
         {editingNote===k&&<div style={{marginTop:10,padding:10,background:`${T.g}08`,border:`1px solid ${T.g}1A`,borderRadius:8}}>
@@ -849,8 +651,8 @@ export default function NoorApp() {
         <div style={{...crd,borderRadius:16,padding:22,marginBottom:18,textAlign:"center"}}><div style={{fontSize:36,marginBottom:6}}>{MOODS[moodMode].emoji}</div><h2 style={{fontFamily:"'Cormorant Garamond'",fontSize:20,color:T.g}}>{MOODS[moodMode].label}</h2><p style={{fontFamily:"'Cormorant Garamond'",fontSize:14,fontStyle:"italic",color:T.tx2,marginTop:4}}>"{MOODS[moodMode].desc}"</p></div>
         {moodLd?<div style={{textAlign:"center",padding:36,color:T.tx3}}><div style={{width:22,height:22,border:`3px solid ${T.bd}`,borderTopColor:MOODS[moodMode].color,borderRadius:"50%",animation:"spin .8s linear infinite",margin:"0 auto 6px"}}/>Loading...</div>:
         moodVerses.map((mv,i)=><div key={i} style={{...crd,marginBottom:8,padding:16}}>
-          <div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}><span style={{fontSize:10.5,color:T.g,fontWeight:600}}>{mv.ref}</span><button onClick={()=>{const sn=SU.find(s=>mv.ref.includes(s.e));playV({num:mv.num},MOODS[moodMode].reciter)}} style={{width:28,height:28,borderRadius:"50%",border:"none",background:`linear-gradient(135deg,${DARK.em},${DARK.el})`,color:"white",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}>{IC.play}</button></div>
-          <div style={{fontFamily:"'Amiri Quran',serif",fontSize:22,lineHeight:2,direction:"rtl",textAlign:"right",color:T.arabicColor,marginBottom:8}}>{mv.ar}</div>
+          <div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}><span style={{fontSize:10.5,color:T.g,fontWeight:600}}>{mv.ref}</span><button onClick={()=>playV({num:mv.num},MOODS[moodMode].reciter,mv.sn)} style={{width:28,height:28,borderRadius:"50%",border:"none",background:`linear-gradient(135deg,${DARK.em},${DARK.el})`,color:"white",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}>{IC.play}</button></div>
+          <div lang="ar" style={{fontFamily:QURAN_FONT,fontSize:26,lineHeight:2.2,direction:"rtl",textAlign:"right",color:T.arabicColor,marginBottom:8}}>{mv.ar}</div>
           <div style={{fontFamily:"'Cormorant Garamond'",fontSize:13,lineHeight:1.7,color:T.trColor}}>{mv.tr}</div>
         </div>)}
       </div>}
@@ -882,7 +684,7 @@ export default function NoorApp() {
     {/* Audio Bar */}
     {playing&&<div style={{position:"fixed",bottom:0,left:0,right:0,background:isDark?"rgba(5,8,13,.96)":"rgba(247,244,238,.96)",borderTop:`1px solid ${T.bd}`,padding:"7px 14px",display:"flex",alignItems:"center",gap:9,zIndex:200,backdropFilter:"blur(18px)"}}>
       <button onClick={stopA} style={{width:30,height:30,borderRadius:"50%",border:"none",background:`linear-gradient(135deg,${DARK.em},${DARK.el})`,color:"white",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",flexShrink:0}}>{IC.pause}</button>
-      <div style={{flex:"0 1 auto",minWidth:0}}><div style={{fontSize:11.5,fontWeight:500,color:T.tx,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{surah?.e} — {playing.split(":")[1]}</div><div style={{fontSize:9.5,color:T.tx3}}>{rec.f} {rec.n}</div></div>
+      <div style={{flex:"0 1 auto",minWidth:0}}><div style={{fontSize:11.5,fontWeight:500,color:T.tx,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{SU[playing.split(":")[0]-1]?.e} — {playing.split(":")[1]}</div><div style={{fontSize:9.5,color:T.tx3}}>{rec.f} {rec.n}</div></div>
       <span style={{fontSize:9.5,color:T.tx3,minWidth:30,textAlign:"center"}}>{ft(prog)}</span>
       <div onClick={e=>{if(!audio||!dur)return;const r=e.currentTarget.getBoundingClientRect();audio.currentTime=(e.clientX-r.left)/r.width*dur}} style={{flex:2,height:3,background:T.bd,borderRadius:2,overflow:"hidden",cursor:"pointer"}}><div style={{height:"100%",background:`linear-gradient(90deg,${DARK.em},${DARK.g})`,borderRadius:2,width:`${dur?prog/dur*100:0}%`}}/></div>
       <span style={{fontSize:9.5,color:T.tx3,minWidth:30,textAlign:"center"}}>{ft(dur)}</span>

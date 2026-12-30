@@ -1,8 +1,14 @@
-// Server-side proxy for Mushaf page data from Quran Foundation.
-// Credentials come only from Vercel environment variables. Never put them in code.
+// Server-side source for all Arabic Quran text and Mushaf pages (Quran Foundation).
+//   ?page=1..604      one printed Mushaf page
+//   ?surah=1..114     a whole surah
+//   ?ayahs=2:255,3:8  up to 10 single ayat
+// Credentials are optional and come only from Vercel environment variables.
+const { buildPage, buildSurah, cleanVerse } = require("../lib/mushaf");
+const { AYAH_COUNTS } = require("../lib/quran-meta");
 
 const AUTH_URL = "https://oauth2.quran.foundation/oauth2/token";
 const API_URL = "https://api.quran.com/api/v4";
+const TEXT_FIELDS = "fields=text_qpc_hafs,text_uthmani";
 
 let cachedToken = null;
 let tokenExpiry = 0;
@@ -30,35 +36,75 @@ async function authHeaders() {
   return { "x-auth-token": cachedToken, "x-client-id": id };
 }
 
-export default async function handler(req, res) {
+async function get(path, headers) {
+  let last;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, 300 * attempt));
+    try {
+      const res = await fetch(`${API_URL}${path}`, { headers });
+      if (res.ok) return await res.json();
+      last = new Error(`${path.split("?")[0]}: ${res.status}`);
+    } catch (err) {
+      last = err;
+    }
+  }
+  throw last;
+}
+
+async function getPage(page, headers) {
+  const near = [page - 1, page, page + 1].filter((p) => p >= 1 && p <= 604);
+  const results = await Promise.all(near.map((p) => get(
+    `/verses/by_page/${p}?words=true&word_fields=code_v2,v2_page,line_number,char_type_name&per_page=50&mushaf=1`,
+    headers
+  )));
+  return buildPage(page, results.flatMap((r) => r.verses));
+}
+
+async function getSurah(surah, headers) {
+  const calls = Math.ceil(AYAH_COUNTS[surah - 1] / 50);
+  const results = await Promise.all(Array.from({ length: calls }, (_, i) =>
+    get(`/verses/by_chapter/${surah}?${TEXT_FIELDS}&per_page=50&page=${i + 1}`, headers)
+  ));
+  return { surah, verses: buildSurah(surah, results.flatMap((r) => r.verses)) };
+}
+
+async function getAyahs(keys, headers) {
+  const results = await Promise.all(keys.map((k) => get(`/verses/by_key/${k}?${TEXT_FIELDS}`, headers)));
+  const verses = results.map((r) => cleanVerse(r.verse));
+  if (!verses.every((v, i) => v.key === keys[i])) throw new Error("Ayah mismatch");
+  return { verses };
+}
+
+const inRange = (value, max) => /^\d{1,3}$/.test(value) && +value >= 1 && +value <= max;
+const validKey = (k) => {
+  const m = /^(\d{1,3}):(\d{1,3})$/.exec(k);
+  return !!m && inRange(m[1], 114) && inRange(m[2], AYAH_COUNTS[m[1] - 1]);
+};
+
+module.exports = async function handler(req, res) {
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const page = Number(req.query.page);
-  if (!Number.isInteger(page) || page < 1 || page > 604) {
-    return res.status(400).json({ error: "page must be a whole number from 1 to 604" });
+  const { page, surah, ayahs } = req.query;
+  let load;
+  if (typeof page === "string" && inRange(page, 604)) load = (h) => getPage(+page, h);
+  else if (typeof surah === "string" && inRange(surah, 114)) load = (h) => getSurah(+surah, h);
+  else if (typeof ayahs === "string") {
+    const keys = ayahs.split(",");
+    if (keys.length <= 10 && keys.every(validKey)) load = (h) => getAyahs(keys, h);
   }
+  if (!load) return res.status(400).json({ error: "Use page=1-604, surah=1-114 or ayahs=2:255" });
 
   try {
-    const headers = await authHeaders();
-    for (const mushaf of [1, 2]) {
-      const apiRes = await fetch(
-        `${API_URL}/verses/by_page/${page}?words=true&word_fields=code_v2,v2_page,line_number,char_type_name&per_page=50&mushaf=${mushaf}`,
-        { headers }
-      );
-      if (!apiRes.ok) continue;
-      const data = await apiRes.json();
-      if (data.verses?.length) {
-        // One day, well inside Quran Foundation's 7-day caching limit.
-        res.setHeader("Cache-Control", "public, s-maxage=86400");
-        return res.status(200).json(data);
-      }
-    }
-    return res.status(502).json({ error: "Mushaf page is not available right now" });
+    const data = await load(await authHeaders());
+    // One day, well inside Quran Foundation's 7-day caching limit.
+    res.setHeader("Cache-Control", "public, s-maxage=86400");
+    return res.status(200).json(data);
   } catch (err) {
-    console.error("Mushaf proxy error:", err.message);
-    return res.status(502).json({ error: "Mushaf page is not available right now" });
+    // Showing nothing is better than showing Quran text that failed a check.
+    console.error("Quran source error:", err.message);
+    return res.status(502).json({ error: "This part of the Quran is not available right now" });
   }
-}
+};
