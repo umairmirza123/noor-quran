@@ -676,6 +676,10 @@ export default function NoorApp() {
       </div>
     </div>}
 
+      <footer style={{display:"flex",justifyContent:"center",gap:20,padding:"26px 0 8px",fontSize:12}}>
+        <a href="/privacy" style={{color:T.tx2,padding:"8px 4px"}}>Privacy policy</a>
+        <a href="/terms" style={{color:T.tx2,padding:"8px 4px"}}>Terms of use</a>
+      </footer>
     </main>
 
     {/* Audio Bar */}
