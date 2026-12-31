@@ -11,8 +11,8 @@ const SKY = {
 export const paneColour = (n) => (SU[n - 1].t === "M" ? "#FFB938" : "#3FD59A");
 const NOBODY = new Set();
 
-// The glass itself. With `numbers`, every star carries the number of its surah.
-const Glass = ({ tod, lit, fresh = NOBODY, numbers }) => {
+// The glass itself. Every star carries the number of its surah.
+const Glass = ({ tod, lit, fresh = NOBODY, large }) => {
   const [one, two] = SKY[tod];
   return (
     <>
@@ -27,35 +27,36 @@ const Glass = ({ tod, lit, fresh = NOBODY, numbers }) => {
       <path className="window-lead" d={arch(8)} />
       <path className="carved" clipPath="url(#within)" d={CARVED.join("")} />
       <g className="panes">
-        {!numbers && JEWELS.map((j, i) => <circle key={i} cx={j.x} cy={j.y} r="4.6" className="clear" fill={two} />)}
+        {!large && JEWELS.map((j, i) => <circle key={i} cx={j.x} cy={j.y} r="4.6" className="clear" fill={two} />)}
         {STARS.map((d, i) => {
           const on = lit.has(i + 1);
-          return <path key={i} d={d} className={on ? (fresh.has(i + 1) ? "pane lit fresh" : "pane lit") : "pane"} fill={on ? `url(#glass-${SU[i].t})` : numbers ? "#33427F" : "url(#glass-clear)"} />;
+          return <path key={i} d={d} className={on ? (fresh.has(i + 1) ? "pane lit fresh" : "pane lit") : "pane"} fill={on ? `url(#glass-${SU[i].t})` : large ? "#33427F" : "url(#glass-clear)"} />;
         })}
-        {numbers && PANES.map((p, i) => <text key={i} x={p.x} y={p.y + 4.2} className={lit.has(i + 1) ? "lit" : undefined}>{i + 1}</text>)}
+        {PANES.map((p, i) => <text key={i} x={p.x} y={p.y + 4.2} className={lit.has(i + 1) ? "lit" : undefined}>{i + 1}</text>)}
       </g>
     </>
   );
 };
 
-// The same window, large, with a number on every star. Used for choosing a surah.
-export const NumberedWindow = ({ opened, chosen, onChoose }) => {
+const starAt = (svg, e) => {
+  const box = svg.getBoundingClientRect();
+  const x = ((e.clientX - box.left) / box.width) * WIN.w, y = ((e.clientY - box.top) / box.height) * WIN.h;
+  return { n: nearestPane(x, y), lean: (x / WIN.w - 0.5) * 0.9 };
+};
+
+// The same window, large. Used for choosing a surah.
+export const LargeWindow = ({ opened, chosen, onChoose }) => {
   const lit = useMemo(() => new Set(opened), [opened]), c = PANES[chosen - 1];
-  const pick = (e) => {
-    const box = e.currentTarget.getBoundingClientRect();
-    const n = nearestPane(((e.clientX - box.left) / box.width) * WIN.w, ((e.clientY - box.top) / box.height) * WIN.h);
-    if (n) onChoose(n);
-  };
   return (
-    <svg className="big-window" viewBox={`0 0 ${WIN.w} ${WIN.h}`} aria-hidden="true" onClick={pick} onPointerMove={(e) => { if (e.pointerType === "mouse" && e.buttons) pick(e); }}>
-      <Glass tod="night" lit={lit} numbers /><circle className="chosen" cx={c.x} cy={c.y} r="18" />
+    <svg className="big-window" viewBox={`0 0 ${WIN.w} ${WIN.h}`} aria-hidden="true" onClick={(e) => { const { n } = starAt(e.currentTarget, e); if (n) onChoose(n); }}>
+      <Glass tod="night" lit={lit} large /><circle className="chosen" cx={c.x} cy={c.y} r="18" />
     </svg>
   );
 };
 
 let shown = null; // panes already lit when the window was last on screen
 
-export default memo(function GlassWindow({ tod, night, opened, onChoose, roomRef, onPlace, sunAt }) {
+export default memo(function GlassWindow({ tod, night, opened, onChoose, onPoint, roomRef, onPlace, sunAt }) {
   const canvas = useRef(null), svg = useRef(null), light = useRef(null);
   const lit = useMemo(() => new Set(opened), [opened]);
   const fresh = useMemo(() => new Set(shown ? opened.filter((n) => !shown.has(n)) : []), [opened]);
@@ -94,17 +95,16 @@ export default memo(function GlassWindow({ tod, night, opened, onChoose, roomRef
 
   useEffect(() => { if (fresh.size) { const t = setTimeout(() => light.current?.flare(), 500); return () => clearTimeout(t); } return undefined; }, [fresh]);
 
-  const pick = (e) => {
-    const box = svg.current.getBoundingClientRect();
-    const x = ((e.clientX - box.left) / box.width) * WIN.w, y = ((e.clientY - box.top) / box.height) * WIN.h;
-    light.current?.lean((x / WIN.w - 0.5) * 0.9);
-    const n = nearestPane(x, y);
-    if (n) onChoose(n);
+  // A mouse only points: a tap or a click is what chooses.
+  const point = (e) => {
+    const { n, lean } = starAt(svg.current, e);
+    light.current?.lean(lean);
+    if (e.pointerType === "mouse") onPoint(n);
   };
   return (
     <>
       <svg ref={svg} className="window" viewBox={`0 0 ${WIN.w} ${WIN.h}`} aria-hidden="true"
-        onPointerDown={pick} onPointerMove={(e) => { if (e.pointerType === "mouse" || e.buttons) pick(e); }} onPointerLeave={() => light.current?.lean(0)}>
+        onPointerMove={point} onPointerLeave={() => { light.current?.lean(0); onPoint(null); }} onClick={(e) => { const { n } = starAt(svg.current, e); if (n) onChoose(n); }}>
         <Glass tod={tod} lit={lit} fresh={fresh} />
       </svg>
       <canvas ref={canvas} className="room-light" aria-hidden="true" />
