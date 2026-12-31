@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { flushSync } from "react-dom";
 import { audioSrc } from "./data";
+import { skyNow } from "./sun";
 
 // Saved in this browser only.
 export function useStored(key, initial) {
@@ -38,13 +39,9 @@ export function useRoute() {
   return route;
 }
 
-export const timeOfDay = (h = new Date().getHours()) =>
-  h >= 4 && h < 6 ? "dawn" : h >= 6 && h < 12 ? "morning" : h >= 12 && h < 15 ? "midday"
-    : h >= 15 && h < 18 ? "afternoon" : h >= 18 && h < 20 ? "sunset" : h >= 20 && h < 22 ? "evening" : "night";
-
 export function useTimeOfDay() {
-  const [tod, setTod] = useState(timeOfDay);
-  useEffect(() => { const i = setInterval(() => setTod(timeOfDay()), 60000); return () => clearInterval(i); }, []);
+  const [tod, setTod] = useState(() => skyNow().tod);
+  useEffect(() => { const i = setInterval(() => setTod(skyNow().tod), 60000); return () => clearInterval(i); }, []);
   return tod;
 }
 

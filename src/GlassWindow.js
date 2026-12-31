@@ -3,6 +3,7 @@ import { SU } from "./data";
 import { arch, CARVED, JEWELS, nearestPane, PANES, STARS, WIN } from "./geometry";
 import { startLight } from "./light";
 import SkyPath from "./SkyPath";
+import Scene from "./Scene";
 
 // What the sky outside sends through the clear panes: two tints for each time of day.
 const SKY = {
@@ -41,8 +42,8 @@ export default function GlassWindow({ tod, night, opened, chosen, onChoose, room
     const g = c.getContext("2d");
     g.fillStyle = "#000"; g.fillRect(0, 0, 512, 512);
     g.scale(512 / WIN.w, 512 / WIN.h);
-    JEWELS.forEach((j) => { g.globalAlpha = 0.5; g.fillStyle = two; g.beginPath(); g.arc(j.x, j.y, 4, 0, 7); g.fill(); });
-    STARS.forEach((d, i) => { const on = lit.has(i + 1); g.globalAlpha = on ? 1 : 0.2; g.fillStyle = on ? paneColour(i + 1) : one; g.fill(new Path2D(d)); });
+    JEWELS.forEach((j) => { g.globalAlpha = 0.2; g.fillStyle = two; g.beginPath(); g.arc(j.x, j.y, 4, 0, 7); g.fill(); });
+    STARS.forEach((d, i) => { const on = lit.has(i + 1); g.globalAlpha = on ? 1 : 0.09; g.fillStyle = on ? paneColour(i + 1) : one; g.fill(new Path2D(d)); });
     light.current.paint(c, { sun: sun.current, day: !night });
   }, [lit, one, two, night]);
 
@@ -69,15 +70,15 @@ export default function GlassWindow({ tod, night, opened, chosen, onChoose, room
         <path className="window-frame" d={arch(19)} />
         <path className="window-rule" d={arch(13.5)} />
         <path className="window-lead" d={arch(8)} />
+        <g clipPath="url(#within)"><Scene tod={tod}><SkyPath onMove={(x) => { sun.current = x; light.current?.from(x); }} /></Scene></g>
         <path className="carved" clipPath="url(#within)" d={CARVED.join("")} />
         <g className="panes">
-          {JEWELS.map((j, i) => <circle key={i} cx={j.x} cy={j.y} r="4.6" className="clear" fill={two} />)}
+          {JEWELS.map((j, i) => <circle key={i} cx={j.x} cy={j.y} r="1.7" className="clear" fill={two} />)}
           {STARS.map((d, i) => {
             const on = lit.has(i + 1);
             return <path key={i} d={d} className={on ? (fresh.has(i + 1) ? "pane lit fresh" : "pane lit") : "pane"} fill={on ? `url(#glass-${SU[i].t})` : "url(#glass-clear)"} />;
           })}
         </g>
-        <SkyPath onMove={(x) => { sun.current = x; light.current?.from(x); }} />
         {c && <circle className="chosen" cx={c.x} cy={c.y} r="19" />}
       </svg>
       <canvas ref={canvas} className="room-light" aria-hidden="true" />

@@ -89,10 +89,31 @@ svg{flex:none}
 @keyframes twinkle{50%{opacity:.38}}
 .window{overflow:visible}
 .sky-path{--orb:#DCE6FF}.sky-path.day{--orb:#FFE29A}.room-sunset .sky-path,.room-dawn .sky-path{--orb:#FFD3A0}
-.sky-line{fill:none;stroke:var(--orb);stroke-width:2.6;opacity:.75}
-.day .sky-line{stroke:#F2B437;opacity:1}
 .orb{fill:#F4F6FF}.day .orb{fill:#FFC93F;stroke:#fff;stroke-width:1.6}
 .orb-dark{fill:#2A3568}
+/* Life behind the glass */
+.walk{animation:walk 26s linear infinite;transform:translate(calc(var(--x0) + (var(--x1) - var(--x0))*var(--rest)),calc(512px - 110px*var(--rest))) scale(calc(var(--s0)*(1 - .6*var(--rest))))}
+@keyframes walk{0%{transform:translate(var(--x0),512px) scale(var(--s0));opacity:0}6%{opacity:1}92%{opacity:1}100%{transform:translate(var(--x1),402px) scale(var(--s1));opacity:0}}
+.step{animation:step .62s ease-in-out infinite alternate}@keyframes step{to{transform:translateY(-2px)}}
+.legs path{stroke:#2B2A3A;stroke-width:5;stroke-linecap:round;animation:leg .62s ease-in-out infinite alternate}.legs path+path{animation-direction:alternate-reverse}
+@keyframes leg{from{transform:translateX(-3px)}to{transform:translateX(3px)}}
+.arm{fill:none;transform-origin:1px -62px;animation:arm 1.24s ease-in-out infinite alternate}@keyframes arm{from{transform:rotate(16deg)}to{transform:rotate(-20deg)}}
+.nod{transform-origin:2px -66px;animation:nod 5s ease-in-out infinite}@keyframes nod{50%{transform:rotate(5deg)}}
+.leaf-turn{transform-origin:0 0;animation:page 11s ease-in-out infinite}@keyframes page{0%,82%{transform:scaleX(1)}92%,100%{transform:scaleX(-1)}}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 6s ease-in-out infinite}@keyframes sway{50%{transform:rotate(2deg)}}
+.fly{transform:translate(120px,var(--y)) scale(var(--z));animation:fly 20s linear infinite}@keyframes fly{from{transform:translate(-30px,calc(var(--y) + 24px)) scale(var(--z))}50%{transform:translate(180px,calc(var(--y) - 14px)) scale(var(--z))}to{transform:translate(410px,var(--y)) scale(var(--z))}}
+.flap{animation:flap .5s ease-in-out infinite alternate}@keyframes flap{to{transform:scaleY(-.5)}}
+.drift{transform:translate(90px,var(--y)) scale(var(--z));animation:drift 100s linear infinite}@keyframes drift{from{transform:translate(-70px,var(--y)) scale(var(--z))}to{transform:translate(450px,var(--y)) scale(var(--z))}}
+.fall{transform:translate(var(--x),420px);animation:fall 13s linear infinite}@keyframes fall{0%{transform:translate(var(--x),320px);opacity:0}10%,85%{opacity:1}50%{transform:translate(calc(var(--x) + 22px),385px) rotate(160deg)}100%{transform:translate(calc(var(--x) - 6px),452px) rotate(330deg);opacity:0}}
+.shimmer{animation:shimmer 3s linear infinite}@keyframes shimmer{to{stroke-dashoffset:-38}}
+.star{animation:star 4s ease-in-out infinite}@keyframes star{50%{opacity:.25}}
+.glow{animation:lamp 5s ease-in-out infinite}@keyframes lamp{50%{opacity:.7}}
+.bow,.bend,.sit{opacity:0}
+.stand{animation:stand 46s linear infinite}.bow{animation:bow 46s linear infinite}.bend{animation:bend 46s linear infinite}.sit{animation:sit 46s linear infinite}
+@keyframes stand{0%,40%{opacity:1}41.6%,49%{opacity:0}50.6%,55%{opacity:1}56.6%,80%{opacity:0}81.6%,100%{opacity:1}}
+@keyframes bow{0%,40%{opacity:0}41.6%,49%{opacity:1}50.6%,100%{opacity:0}}
+@keyframes bend{0%,55%{opacity:0}56.6%,64%{opacity:1}65.6%,71%{opacity:0}72.6%,80%{opacity:1}81.6%,100%{opacity:0}}
+@keyframes sit{0%,64%{opacity:0}65.6%,71%{opacity:1}72.6%,100%{opacity:0}}
 .halo{animation:burn 7s ease-in-out infinite}
 .room-light{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .greeting{position:relative;z-index:3;padding:0 72px 0 20px}
@@ -101,16 +122,17 @@ svg{flex:none}
 .window-frame{fill:#F4F8FC;stroke:#8EA6CB;stroke-width:1}
 .window-rule{fill:none;stroke:#B98420;stroke-width:1.6}
 .window-lead{fill:#101B47}
+[data-theme="night"] .panes path{stroke:#C9D4FF;stroke-opacity:.2}[data-theme="night"] .panes .lit{stroke:#101B47;stroke-opacity:.7}
 [data-theme="night"] .window-frame{fill:#1B2656;stroke:#3A4A8C}
 [data-theme="night"] .window-rule{stroke:#D9A441}
-.carved{fill:none;stroke:#D9A441;stroke-width:.9;opacity:.5}
-.panes path{stroke:#101B47;stroke-width:2;stroke-linejoin:round}
-.panes .clear{fill-opacity:.9;stroke-width:0;animation:pane 1.6s ease backwards}
-.panes .pane{fill-opacity:.5;transition:fill-opacity .6s}
-.panes .pane.lit{fill-opacity:1;animation:pane 1.4s ease .5s backwards}
+.carved{fill:none;stroke:#D9A441;stroke-width:.8;opacity:.32}
+.panes path{stroke:#101B47;stroke-width:1.1;stroke-opacity:.34;stroke-linejoin:round}
+.panes .clear{fill-opacity:.4;animation:pane 1.6s ease backwards}
+.panes .pane{fill-opacity:.05;transition:fill-opacity .6s}
+.panes .pane.lit{fill-opacity:.86;stroke-opacity:.8;animation:pane 1.4s ease .5s backwards}
 .panes .pane.fresh{animation:ignite 2.2s cubic-bezier(.2,.8,.2,1) .4s backwards;transform-box:fill-box;transform-origin:center}
 @keyframes pane{from{fill-opacity:0}}
-@keyframes ignite{0%{fill-opacity:.2;transform:scale(1)}35%{fill-opacity:1;transform:scale(1.9);filter:brightness(1.8)}100%{fill-opacity:1;transform:scale(1)}}
+@keyframes ignite{0%{fill-opacity:.2;transform:scale(1)}35%{fill-opacity:1;transform:scale(1.9);filter:brightness(1.8)}100%{fill-opacity:.8;transform:scale(1)}}
 .chosen{fill:none;stroke:#fff;stroke-width:2.4;filter:drop-shadow(0 0 4px rgba(0,0,0,.5))}
 .room-foot{position:relative;z-index:3;max-width:480px;margin:0 auto;padding:0 20px}
 .pane-note,.pane-name{min-height:64px;margin:4px 0 10px}
