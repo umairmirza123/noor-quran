@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { SU } from "./data";
 import { arch, CARVED, JEWELS, nearestPane, PANES, STARS, WIN } from "./geometry";
 import { startLight } from "./light";
+import SkyPath from "./SkyPath";
 
 // What the sky outside sends through the clear panes: two tints for each time of day.
 const SKY = {
@@ -9,11 +10,10 @@ const SKY = {
   sunset: ["#FF9C6E", "#9A6FD0"], evening: ["#8C7CEB", "#4C7FE0"], night: ["#3E78E8", "#36B3CF"],
 };
 export const paneColour = (n) => (SU[n - 1].t === "M" ? "#FFB938" : "#3FD59A");
-const sunAt = () => { const h = new Date().getHours() + new Date().getMinutes() / 60; const share = h >= 6 && h < 18.5 ? (h - 6) / 12.5 : ((h < 6 ? h + 24 : h) - 18.5) / 11.5; return 0.95 - 0.9 * share; };
 let shown = null; // panes already lit when the window was last on screen
 
 export default function GlassWindow({ tod, night, opened, chosen, onChoose, roomRef }) {
-  const canvas = useRef(null), svg = useRef(null), light = useRef(null);
+  const canvas = useRef(null), svg = useRef(null), light = useRef(null), sun = useRef(0.5);
   const lit = useMemo(() => new Set(opened), [opened]);
   const fresh = useMemo(() => new Set(shown ? opened.filter((n) => !shown.has(n)) : []), [opened]);
   const [one, two] = SKY[tod];
@@ -43,7 +43,7 @@ export default function GlassWindow({ tod, night, opened, chosen, onChoose, room
     g.scale(512 / WIN.w, 512 / WIN.h);
     JEWELS.forEach((j) => { g.globalAlpha = 0.5; g.fillStyle = two; g.beginPath(); g.arc(j.x, j.y, 4, 0, 7); g.fill(); });
     STARS.forEach((d, i) => { const on = lit.has(i + 1); g.globalAlpha = on ? 1 : 0.2; g.fillStyle = on ? paneColour(i + 1) : one; g.fill(new Path2D(d)); });
-    light.current.paint(c, { sun: sunAt(), day: !night });
+    light.current.paint(c, { sun: sun.current, day: !night });
   }, [lit, one, two, night]);
 
   useEffect(() => { if (fresh.size) { const t = setTimeout(() => light.current?.flare(), 500); return () => clearTimeout(t); } return undefined; }, [fresh]);
@@ -77,6 +77,7 @@ export default function GlassWindow({ tod, night, opened, chosen, onChoose, room
             return <path key={i} d={d} className={on ? (fresh.has(i + 1) ? "pane lit fresh" : "pane lit") : "pane"} fill={on ? `url(#glass-${SU[i].t})` : "url(#glass-clear)"} />;
           })}
         </g>
+        <SkyPath onMove={(x) => { sun.current = x; light.current?.from(x); }} />
         {c && <circle className="chosen" cx={c.x} cy={c.y} r="19" />}
       </svg>
       <canvas ref={canvas} className="room-light" aria-hidden="true" />

@@ -90,6 +90,7 @@ export function startLight(canvas, { still }) {
       gl.generateMipmap(gl.TEXTURE_2D);
       s.sun = sun; s.day = day ? 1 : 0; s.painted = true; run();
     },
+    from(x) { s.sun = x; },
     lean(x) { s.want = x; },
     flare() { s.flare = 1.6; },
     stop() { cancelAnimationFrame(frame); seen.disconnect(); document.removeEventListener("visibilitychange", run); canvas.removeEventListener("webglcontextlost", onLost); gl.getExtension("WEBGL_lose_context")?.loseContext(); },
