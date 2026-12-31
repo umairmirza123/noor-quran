@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { API, SU, MOODS, quranApi } from "./data";
 import { go, goFrom } from "./hooks";
 import { Icon } from "./ui";
+import Clock from "./Clock";
 import GlassWindow from "./GlassWindow";
+import Scene, { AIR } from "./Scene";
 import { Feelings } from "./Heal";
 import { Shamsa } from "./Shamsa";
 
@@ -37,6 +39,14 @@ export default function Today({ tod, night, opened, last, onDedication, onListen
   const daily = useDailyVerse();
   const [chosen, setChosen] = useState(null);
   const room = useRef(null);
+  const sunAt = useRef(0.5);
+  const [box, setBox] = useState(null);
+  const onPlace = useCallback((w, h, win) => {
+    const wide = w > 795, k = wide ? 1.3 : Math.max(0.9, Math.min(1.15, w / 390)), ground = Math.round(win[1] + win[3] * 0.98);
+    const next = { w: Math.round(w), h: Math.round(h), win: win.map(Math.round), ground, k, band: wide ? 142 : 108, peak: Math.max(40, Math.round(win[1]) - 14) };
+    setBox((b) => (b && JSON.stringify(b) === JSON.stringify(next) ? b : next));
+  }, []);
+  const onSun = useCallback((x) => { sunAt.current = x; sunAt.move?.(x); }, []);
   const place = useMemo(() => {
     if (!last) return null;
     const s = SU[last.s - 1];
@@ -47,16 +57,17 @@ export default function Today({ tod, night, opened, last, onDedication, onListen
   const pane = chosen && SU[chosen - 1];
   return (
     <div className="today">
-      <section ref={room} className={`room room-${tod}`}>
+      <section ref={room} className={`room room-${tod}`} style={{ background: `linear-gradient(${AIR[tod][0]}, ${AIR[tod][1]} ${box ? box.ground * 0.52 : 300}px, ${AIR[tod][2]} ${box ? box.ground - 40 : 560}px)` }}>
+        {box && <Scene tod={tod} box={box} onSun={onSun} />}
         <header className="greeting">
           <h1>Assalamu alaikum</h1>
-          <p>{GREETING[tod]}</p>
+          <Clock />
         </header>
-        <GlassWindow tod={tod} night={night} opened={opened} chosen={chosen} onChoose={setChosen} roomRef={room} />
+        <GlassWindow tod={tod} night={night} opened={opened} chosen={chosen} onChoose={setChosen} roomRef={room} onPlace={onPlace} sunAt={sunAt} />
         <div className="room-foot">
           {pane
             ? <button key={pane.n} className="pane-name" onClick={() => go(`surah/${pane.n}`)}><span><strong>{pane.n}. {pane.e}</strong><small>{pane.m}, {pane.v} ayat</small></span><b>Open</b></button>
-            : <p className="pane-note">{opened.length ? <><strong>{opened.length} of 114 panes lit.</strong> Touch the glass to find a surah.</> : <><strong>114 panes, one for each surah.</strong> Each lights up when you open it.</>}</p>}
+            : <p className="pane-note"><strong>{GREETING[tod]}</strong>{opened.length ? `${opened.length} of 114 panes lit. Touch the glass to explore.` : "One pane for each surah. Open a surah to light it."}</p>}
           <button className="continue" onClick={(e) => goFrom(e, place ? place.to : "surah/1")}>
             <span>
               <small>{place ? "Continue reading" : "Light the first pane"}</small>

@@ -74,26 +74,25 @@ svg{flex:none}
 .tabs [aria-current] svg{color:#14204A}
 
 /* The room and its window */
-.room{position:relative;overflow:hidden;padding:max(22px,env(safe-area-inset-top)) 0 34px;transition:background 1s;
-  background:linear-gradient(#94AED2,#BCCEE5 42%,#DCE7F3 78%,var(--air))}
-[data-theme="night"] .room{background:radial-gradient(120% 60% at 50% 34%,#1D2A66,transparent 70%),linear-gradient(#0B1130,#121A42 60%,var(--air))}
-/* The colours of the hour */
-[data-theme="day"] .room-morning{background:linear-gradient(#8FC3E4,#C4E1EC 34%,#FBE9CB 74%,var(--air))}
-[data-theme="day"] .room-midday{background:linear-gradient(#6DB4E3,#A9D6EF 40%,#DDF0F6 78%,var(--air))}
-[data-theme="day"] .room-afternoon{background:linear-gradient(#8DB9D8,#D6DCCF 38%,#FBD999 76%,var(--air))}
-[data-theme="night"] .room-dawn{background:linear-gradient(#141A45,#4A3E7C 38%,#93587A 68%,#47365F 86%,var(--air))}
-[data-theme="night"] .room-sunset{background:linear-gradient(#1E2258,#6E3F7C 36%,#A9505C 66%,#4C2F5C 86%,var(--air))}
-[data-theme="night"] .room-evening{background:linear-gradient(#0D1338,#26306F 42%,#5B4A86 72%,var(--air))}
-[data-theme="night"] .room-evening::before,[data-theme="night"] .room-night::before,[data-theme="night"] .room-dawn::before{content:"";position:absolute;inset:0 0 auto;height:62%;opacity:.8;animation:twinkle 7s ease-in-out infinite;
-  background-image:radial-gradient(1.4px 1.4px at 22px 34px,#fff,transparent),radial-gradient(1px 1px at 88px 96px,#cfdcff,transparent),radial-gradient(1.2px 1.2px at 141px 22px,#fff,transparent),radial-gradient(1px 1px at 176px 142px,#fff,transparent),radial-gradient(1.5px 1.5px at 52px 168px,#ffe9bd,transparent),radial-gradient(1px 1px at 118px 196px,#cfdcff,transparent);background-size:197px 223px;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
-@keyframes twinkle{50%{opacity:.38}}
-.window{overflow:visible}
-.sky-path{--orb:#DCE6FF}.sky-path.day{--orb:#FFE29A}.room-sunset .sky-path,.room-dawn .sky-path{--orb:#FFD3A0}
+.room{position:relative;overflow:hidden;padding:max(18px,env(safe-area-inset-top)) 0 30px}
+.scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;animation:settle .9s}
+.sky-path{--orb:#DCE6FF}.sky-path.day{--orb:#FFE29A}
 .orb{fill:#F4F6FF}.day .orb{fill:#FFC93F;stroke:#fff;stroke-width:1.6}
 .orb-dark{fill:#2A3568}
-/* Life behind the glass */
-.walk{animation:walk 26s linear infinite;transform:translate(calc(var(--x0) + (var(--x1) - var(--x0))*var(--rest)),calc(512px - 110px*var(--rest))) scale(calc(var(--s0)*(1 - .6*var(--rest))))}
-@keyframes walk{0%{transform:translate(var(--x0),512px) scale(var(--s0));opacity:0}6%{opacity:1}92%{opacity:1}100%{transform:translate(var(--x1),402px) scale(var(--s1));opacity:0}}
+/* The clock */
+.room{color:#0F1E4F}.room-night,.room-dawn,.room-evening,.room-sunset{color:#F6F3EA}
+.clock{margin-right:-60px;display:flex;align-items:center;gap:12px;margin-top:6px}
+.clock svg{width:74px;height:74px}
+.clock p{white-space:nowrap;display:grid;line-height:1.22;font-size:16.5px;font-weight:500}
+.clock time{font:600 34px/1.08 var(--show);font-variant-numeric:lining-nums tabular-nums}
+.clock small{font-size:18px;color:inherit}
+.clock-star{fill:#F2B437}.clock-face{fill:#14204A;stroke:#FFF0C2;stroke-width:1.2}
+.clock-mark{stroke:#FFE7AE;stroke-width:2;stroke-linecap:round}
+.clock-hour{stroke:#fff;stroke-width:4.6;stroke-linecap:round}.clock-minute{stroke:#fff;stroke-width:3;stroke-linecap:round}
+.clock-second{stroke:#F2B437;stroke-width:1.4;stroke-linecap:round}.clock-pin{fill:#F2B437}
+/* Life around the window */
+.walk{animation:walk 26s linear infinite;transform:translate(calc(var(--x0) + (var(--x1) - var(--x0))*var(--rest)),calc(var(--y0) + (var(--y1) - var(--y0))*var(--rest))) scale(calc(var(--s0)*(1 - .6*var(--rest))))}
+@keyframes walk{0%{transform:translate(var(--x0),var(--y0)) scale(var(--s0));opacity:0}6%{opacity:1}92%{opacity:1}100%{transform:translate(var(--x1),var(--y1)) scale(var(--s1));opacity:0}}
 .step{animation:step .62s ease-in-out infinite alternate}@keyframes step{to{transform:translateY(-2px)}}
 .legs path{stroke:#2B2A3A;stroke-width:5;stroke-linecap:round;animation:leg .62s ease-in-out infinite alternate}.legs path+path{animation-direction:alternate-reverse}
 @keyframes leg{from{transform:translateX(-3px)}to{transform:translateX(3px)}}
@@ -101,10 +100,10 @@ svg{flex:none}
 .nod{transform-origin:2px -66px;animation:nod 5s ease-in-out infinite}@keyframes nod{50%{transform:rotate(5deg)}}
 .leaf-turn{transform-origin:0 0;animation:page 11s ease-in-out infinite}@keyframes page{0%,82%{transform:scaleX(1)}92%,100%{transform:scaleX(-1)}}
 .sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 6s ease-in-out infinite}@keyframes sway{50%{transform:rotate(2deg)}}
-.fly{transform:translate(120px,var(--y)) scale(var(--z));animation:fly 20s linear infinite}@keyframes fly{from{transform:translate(-30px,calc(var(--y) + 24px)) scale(var(--z))}50%{transform:translate(180px,calc(var(--y) - 14px)) scale(var(--z))}to{transform:translate(410px,var(--y)) scale(var(--z))}}
+.fly{transform:translate(120px,var(--y)) scale(var(--z));animation:fly 20s linear infinite}@keyframes fly{from{transform:translate(-30px,calc(var(--y) + 24px)) scale(var(--z))}50%{transform:translate(calc(var(--w)/2),calc(var(--y) - 14px)) scale(var(--z))}to{transform:translate(calc(var(--w) + 40px),var(--y)) scale(var(--z))}}
 .flap{animation:flap .5s ease-in-out infinite alternate}@keyframes flap{to{transform:scaleY(-.5)}}
-.drift{transform:translate(90px,var(--y)) scale(var(--z));animation:drift 100s linear infinite}@keyframes drift{from{transform:translate(-70px,var(--y)) scale(var(--z))}to{transform:translate(450px,var(--y)) scale(var(--z))}}
-.fall{transform:translate(var(--x),420px);animation:fall 13s linear infinite}@keyframes fall{0%{transform:translate(var(--x),320px);opacity:0}10%,85%{opacity:1}50%{transform:translate(calc(var(--x) + 22px),385px) rotate(160deg)}100%{transform:translate(calc(var(--x) - 6px),452px) rotate(330deg);opacity:0}}
+.drift{transform:translate(90px,var(--y)) scale(var(--z));animation:drift 100s linear infinite}@keyframes drift{from{transform:translate(-70px,var(--y)) scale(var(--z))}to{transform:translate(calc(var(--w) + 80px),var(--y)) scale(var(--z))}}
+.fall{transform:translate(var(--x),calc(var(--g) + 50px));animation:fall 13s linear infinite}@keyframes fall{0%{transform:translate(var(--x),calc(var(--g) - 60px));opacity:0}10%,85%{opacity:1}50%{transform:translate(calc(var(--x) + 22px),calc(var(--g) + 10px)) rotate(160deg)}100%{transform:translate(calc(var(--x) - 6px),calc(var(--g) + 90px)) rotate(330deg);opacity:0}}
 .shimmer{animation:shimmer 3s linear infinite}@keyframes shimmer{to{stroke-dashoffset:-38}}
 .star{animation:star 4s ease-in-out infinite}@keyframes star{50%{opacity:.25}}
 .glow{animation:lamp 5s ease-in-out infinite}@keyframes lamp{50%{opacity:.7}}
@@ -117,26 +116,25 @@ svg{flex:none}
 .halo{animation:burn 7s ease-in-out infinite}
 .room-light{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .greeting{position:relative;z-index:3;padding:0 72px 0 20px}
-.greeting h1{font-size:32px}.greeting p{font-size:18px}
-.window{position:relative;z-index:1;display:block;width:min(82vw,372px,calc((100svh - 250px)*.75));min-width:236px;margin:6px auto 0;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
+.greeting h1{font-size:27px}
+.window{position:relative;z-index:1;display:block;width:min(57vw,300px,calc((100svh - 420px)*.74));min-width:204px;margin:22px auto 108px;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
 .window-frame{fill:#F4F8FC;stroke:#8EA6CB;stroke-width:1}
 .window-rule{fill:none;stroke:#B98420;stroke-width:1.6}
 .window-lead{fill:#101B47}
-[data-theme="night"] .panes path{stroke:#C9D4FF;stroke-opacity:.2}[data-theme="night"] .panes .lit{stroke:#101B47;stroke-opacity:.7}
 [data-theme="night"] .window-frame{fill:#1B2656;stroke:#3A4A8C}
 [data-theme="night"] .window-rule{stroke:#D9A441}
 .carved{fill:none;stroke:#D9A441;stroke-width:.8;opacity:.32}
-.panes path{stroke:#101B47;stroke-width:1.1;stroke-opacity:.34;stroke-linejoin:round}
-.panes .clear{fill-opacity:.4;animation:pane 1.6s ease backwards}
-.panes .pane{fill-opacity:.05;transition:fill-opacity .6s}
-.panes .pane.lit{fill-opacity:.86;stroke-opacity:.8;animation:pane 1.4s ease .5s backwards}
+.panes path{stroke:#101B47;stroke-width:2;stroke-linejoin:round}
+.panes .clear{fill-opacity:.9;animation:pane 1.6s ease backwards}
+.panes .pane{fill-opacity:.55;transition:fill-opacity .6s}
+.panes .pane.lit{fill-opacity:1;animation:pane 1.4s ease .5s backwards}
 .panes .pane.fresh{animation:ignite 2.2s cubic-bezier(.2,.8,.2,1) .4s backwards;transform-box:fill-box;transform-origin:center}
 @keyframes pane{from{fill-opacity:0}}
-@keyframes ignite{0%{fill-opacity:.2;transform:scale(1)}35%{fill-opacity:1;transform:scale(1.9);filter:brightness(1.8)}100%{fill-opacity:.8;transform:scale(1)}}
+@keyframes ignite{0%{fill-opacity:.2;transform:scale(1)}35%{fill-opacity:1;transform:scale(1.9);filter:brightness(1.8)}100%{fill-opacity:1;transform:scale(1)}}
 .chosen{fill:none;stroke:#fff;stroke-width:2.4;filter:drop-shadow(0 0 4px rgba(0,0,0,.5))}
 .room-foot{position:relative;z-index:3;max-width:480px;margin:0 auto;padding:0 20px}
 .pane-note,.pane-name{min-height:64px;margin:4px 0 10px}
-.pane-note{display:grid;align-content:center;justify-items:center;text-align:center;line-height:1.35;font-size:17px}
+.pane-note{display:grid;align-content:center;justify-items:center;text-align:center;line-height:1.35;font-size:16px;min-height:0;padding:7px 12px;border-radius:24px;background:color-mix(in srgb,var(--sheet) 86%,transparent);color:var(--ink)}
 .pane-name{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:6px 8px 6px 18px;border-radius:32px;background:var(--sheet);animation:lift .35s cubic-bezier(.2,.8,.2,1)}
 .pane-name span{display:grid;min-width:0;line-height:1.25}.pane-name strong{font:600 20px/1.3 var(--show)}
 .pane-name b{padding:12px 20px;border-radius:26px;background:var(--light);color:#14204A}
@@ -400,9 +398,9 @@ textarea{width:100%;padding:14px;border-radius:16px;border:1.5px solid var(--lin
   .tabs{grid-template-columns:1fr;grid-auto-rows:80px;height:100%;align-content:center}
   .tabs::before{left:35px;top:calc(50% - 193px);transform:translateY(calc(var(--at)*80px)) rotate(calc(var(--at)*90deg))}
   .room{display:grid;grid-template:1fr auto auto 1fr/1.1fr 1fr;column-gap:32px;min-height:100vh;padding:32px 48px}
-  .window{grid-area:1/1/5/2;align-self:center;width:min(100%,calc((100vh - 90px)*.74));margin:0 0 0 auto}
-  .greeting{grid-area:2/2;padding:0 20px 14px}.greeting h1{font-size:46px}.greeting p{font-size:21px}
-  .room-foot{grid-area:3/2;margin:0;width:100%}.pane-note{justify-items:start;text-align:left}
+  .window{grid-area:1/1/5/2;align-self:center;width:min(74%,calc((100vh - 230px)*.72));margin:20px auto 142px}
+  .greeting{grid-area:2/2;padding:0 20px 14px}.greeting h1{font-size:44px}.clock svg{width:112px;height:112px}.clock time{font-size:52px}.clock p{font-size:20px}
+  .room-foot{grid-area:3/2;margin:0;width:100%}
   .niche-row .niche{flex:1 0 110px}
   .heal{min-height:100vh;margin-bottom:-60px}
   .player{position:fixed;left:104px;right:0;bottom:0;max-width:none;background:var(--sheet);border:0;box-shadow:0 -1px 0 var(--line);padding:14px 32px}

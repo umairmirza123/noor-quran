@@ -19,7 +19,8 @@ void main(){
  vec2 f=vec2(cx+(p.x-cx-lean*fy)/(1.08+fy*.0007),uWin.y+uWin.w-24.-fy*1.25);
  float fade=smoothstep(0.,40.,fy)*(1.-smoothstep(120.,330.,fy));
  float w=.55+.7*noise(p*.011+vec2(-uT*.07,uT*.06));
- c+=(glass(f,2.6)*.55+glass(f+vec2(9.,5.),3.4)*.45)*fade*w*.95*uGain;
+ c+=(glass(f,2.6)*.55+glass(f+vec2(9.,5.),3.4)*.45)*fade*w*.42*uGain;
+ c*=1.-.55*smoothstep(-10.,70.,fy);
  float l=max(c.r,max(c.g,c.b));
  for(int k=0;k<3;k++){float s=46.+float(k)*27.;vec2 g=p+vec2(sin(uT*.13+float(k)*2.)*30.,-uT*(3.+float(k)*2.));
   vec2 id=floor(g/s),o=fract(g/s)-.5;float h=hash(id+float(k)*17.);

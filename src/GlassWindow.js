@@ -2,8 +2,6 @@ import { useEffect, useMemo, useRef } from "react";
 import { SU } from "./data";
 import { arch, CARVED, JEWELS, nearestPane, PANES, STARS, WIN } from "./geometry";
 import { startLight } from "./light";
-import SkyPath from "./SkyPath";
-import Scene from "./Scene";
 
 // What the sky outside sends through the clear panes: two tints for each time of day.
 const SKY = {
@@ -13,8 +11,8 @@ const SKY = {
 export const paneColour = (n) => (SU[n - 1].t === "M" ? "#FFB938" : "#3FD59A");
 let shown = null; // panes already lit when the window was last on screen
 
-export default function GlassWindow({ tod, night, opened, chosen, onChoose, roomRef }) {
-  const canvas = useRef(null), svg = useRef(null), light = useRef(null), sun = useRef(0.5);
+export default function GlassWindow({ tod, night, opened, chosen, onChoose, roomRef, onPlace, sunAt }) {
+  const canvas = useRef(null), svg = useRef(null), light = useRef(null);
   const lit = useMemo(() => new Set(opened), [opened]);
   const fresh = useMemo(() => new Set(shown ? opened.filter((n) => !shown.has(n)) : []), [opened]);
   const [one, two] = SKY[tod];
@@ -23,16 +21,19 @@ export default function GlassWindow({ tod, night, opened, chosen, onChoose, room
 
   useEffect(() => {
     light.current = startLight(canvas.current, { still: window.matchMedia("(prefers-reduced-motion: reduce)").matches });
-    if (!light.current) return undefined;
+    sunAt.move = (x) => light.current?.from(x);
     const measure = () => {
       const room = roomRef.current.getBoundingClientRect(), w = svg.current.getBoundingClientRect();
-      if (room.width && w.width) light.current.size(room.width, room.height, [w.left - room.left, w.top - room.top, w.width, w.height]);
+      if (!room.width || !w.width) return;
+      const win = [w.left - room.left, w.top - room.top, w.width, w.height];
+      light.current?.size(room.width, room.height, win);
+      onPlace(room.width, room.height, win);
     };
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(roomRef.current);
-    return () => { watch.disconnect(); light.current.stop(); light.current = null; };
-  }, [roomRef]);
+    return () => { watch.disconnect(); light.current?.stop(); light.current = null; };
+  }, [roomRef, onPlace, sunAt]);
 
   // The same panes, painted small, tell the light which colours to carry.
   useEffect(() => {
@@ -42,9 +43,9 @@ export default function GlassWindow({ tod, night, opened, chosen, onChoose, room
     const g = c.getContext("2d");
     g.fillStyle = "#000"; g.fillRect(0, 0, 512, 512);
     g.scale(512 / WIN.w, 512 / WIN.h);
-    JEWELS.forEach((j) => { g.globalAlpha = 0.2; g.fillStyle = two; g.beginPath(); g.arc(j.x, j.y, 4, 0, 7); g.fill(); });
-    STARS.forEach((d, i) => { const on = lit.has(i + 1); g.globalAlpha = on ? 1 : 0.09; g.fillStyle = on ? paneColour(i + 1) : one; g.fill(new Path2D(d)); });
-    light.current.paint(c, { sun: sun.current, day: !night });
+    JEWELS.forEach((j) => { g.globalAlpha = 0.5; g.fillStyle = two; g.beginPath(); g.arc(j.x, j.y, 4, 0, 7); g.fill(); });
+    STARS.forEach((d, i) => { const on = lit.has(i + 1); g.globalAlpha = on ? 1 : 0.2; g.fillStyle = on ? paneColour(i + 1) : one; g.fill(new Path2D(d)); });
+    light.current.paint(c, { sun: sunAt.current, day: !night });
   }, [lit, one, two, night]);
 
   useEffect(() => { if (fresh.size) { const t = setTimeout(() => light.current?.flare(), 500); return () => clearTimeout(t); } return undefined; }, [fresh]);
@@ -70,10 +71,9 @@ export default function GlassWindow({ tod, night, opened, chosen, onChoose, room
         <path className="window-frame" d={arch(19)} />
         <path className="window-rule" d={arch(13.5)} />
         <path className="window-lead" d={arch(8)} />
-        <g clipPath="url(#within)"><Scene tod={tod}><SkyPath onMove={(x) => { sun.current = x; light.current?.from(x); }} /></Scene></g>
         <path className="carved" clipPath="url(#within)" d={CARVED.join("")} />
         <g className="panes">
-          {JEWELS.map((j, i) => <circle key={i} cx={j.x} cy={j.y} r="1.7" className="clear" fill={two} />)}
+          {JEWELS.map((j, i) => <circle key={i} cx={j.x} cy={j.y} r="4.6" className="clear" fill={two} />)}
           {STARS.map((d, i) => {
             const on = lit.has(i + 1);
             return <path key={i} d={d} className={on ? (fresh.has(i + 1) ? "pane lit fresh" : "pane lit") : "pane"} fill={on ? `url(#glass-${SU[i].t})` : "url(#glass-clear)"} />;
