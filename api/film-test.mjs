@@ -14,8 +14,8 @@ export default async function handler(req, res) {
     }
     if (!OK.test(b.model || "")) return res.status(400).json({ error: "model not allowed" });
     let f;
-    if (b.kind === "image") f = (await generateImage({ model: b.model, prompt: b.images ? { text: b.prompt, images: b.images } : b.prompt, size: b.size, maxRetries: 0 })).images[0];
-    else if (b.kind === "video") f = (await generateVideo({ model: b.model, prompt: { image: b.image, text: b.prompt }, duration: b.duration, resolution: "1280x720", generateAudio: false, maxRetries: 0 })).videos[0];
+    if (b.kind === "image") f = (await generateImage({ model: b.model, prompt: b.images ? { text: b.prompt, images: b.images } : b.prompt, size: b.size, providerOptions: b.options, maxRetries: 0 })).images[0];
+    else if (b.kind === "video") f = (await generateVideo({ model: b.model, prompt: { image: b.image, text: b.prompt }, duration: b.duration, resolution: "1280x720", generateAudio: false, providerOptions: b.options, maxRetries: 0 })).videos[0];
     else if (b.kind === "speech") f = (await generateSpeech({ model: b.model, text: b.text, voice: b.voice, instructions: b.instructions, outputFormat: b.format, providerOptions: b.options, maxRetries: 0 })).audio;
     else return res.status(400).json({ error: "kind" });
     res.setHeader("Content-Type", f.mediaType || "application/octet-stream"); res.setHeader("Cache-Control", "no-store");
