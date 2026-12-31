@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./styles.css";
 import { SU, REC, LNG, SURAH_PAGES, BISMILLAH } from "./data";
 import { go, useRecitation, useRoute, useStored, useTimeOfDay } from "./hooks";
@@ -9,6 +9,8 @@ import Listen from "./Listen";
 import Search from "./Search";
 import Heal from "./Heal";
 import Welcome from "./Welcome";
+import Install, { installed } from "./Install";
+import { AIR } from "./Scene";
 import { PageReader, SurahReader } from "./Reader";
 
 /* Noor. In loving memory of Sarwat Baig, رحمه الله */
@@ -16,7 +18,7 @@ import { PageReader, SurahReader } from "./Reader";
 const TABS = [["", "today", "Today"], ["quran", "quran", "Quran"], ["search", "search", "Search"], ["heal", "heal", "Heal"], ["hifz", "hifz", "Hifz"]];
 const DEFAULTS = { mode: "study", lang: "en", lang2: "", rec: "ar.alafasy", size: 2 };
 
-function Settings({ theme, setTheme, settings, setSettings, onClose, onDedication }) {
+function Settings({ theme, setTheme, settings, setSettings, onClose, onDedication, onInstall }) {
   const set = (k) => (v) => setSettings((x) => ({ ...x, [k]: v }));
   return (
     <Sheet title="Settings" onClose={onClose}>
@@ -36,6 +38,7 @@ function Settings({ theme, setTheme, settings, setSettings, onClose, onDedicatio
           <select value={settings.rec} onChange={(e) => set("rec")(e.target.value)}>{REC.map((r) => <option key={r.id} value={r.id}>{r.n}</option>)}</select>
         </label>
         <h3>About Noor</h3>
+        {!installed() && <button className="link" onClick={onInstall}>Add Noor to your home screen</button>}
         <button className="link" onClick={onDedication}>In loving memory of Sarwat Baig</button>
         <a href="/privacy">Privacy policy</a>
         <a href="/terms">Terms of use</a>
@@ -102,10 +105,13 @@ export default function App() {
 
   const night = theme === "dark" || (theme === "auto" && ["dawn", "sunset", "evening", "night"].includes(tod));
   useEffect(() => { try { localStorage.setItem("noor_theme", theme); } catch {} }, [theme]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = night ? "night" : "day";
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", night ? "#0A0F26" : "#F2F6FA");
+    try { localStorage.setItem("noor_night", night ? "1" : "0"); } catch {} // read by index.html before the first paint
   }, [night]);
+  // The strip around the phone's clock takes the colour of what is under it.
+  const bar = !welcomed || memorial !== null ? "#070B20" : !route[0] ? AIR[tod][0] : night ? "#0A0F26" : "#F2F6FA";
+  useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bar); }, [bar]);
   useEffect(() => { document.documentElement.style.setProperty("--quran-size", `${[22, 25, 28, 32, 37, 43][settings.size] || 28}px`); }, [settings.size]);
 
   const say = useCallback((text) => { clearTimeout(timer.current); setToast(text); timer.current = setTimeout(() => setToast(null), 2200); }, []);
@@ -135,7 +141,7 @@ export default function App() {
               : a === "quran" ? <Library view={["juz", "saved"].includes(b) ? b : "surahs"} opened={opened} saved={saved} notes={notes} onUnsave={onSave} />
                 : a === "search" ? <Search />
                   : a === "heal" ? <Heal mood={b} recitation={recitation} />
-                    : <Today tod={tod} night={night} opened={opened} last={last} onDedication={remember} onListen={(keys) => recitation.play(keys, 0, settings.rec)} />}
+                    : <Today tod={tod} night={night} opened={opened} last={last} onDedication={remember} onInstall={() => setSheet("install")} onListen={(keys) => recitation.play(keys, 0, settings.rec)} />}
       </main>
       <div className="dock">
         {recitation.key && <Player r={{ ...recitation, reciterName }} onOpen={() => setSheet("listen")} />}
@@ -146,7 +152,8 @@ export default function App() {
         </nav>
       </div>
       {toast && <div className="toast" role="status">{toast}</div>}
-      {sheet === "settings" && <Settings theme={theme} setTheme={setTheme} settings={settings} setSettings={setSettings} onClose={() => setSheet(null)} onDedication={remember} />}
+      {sheet === "settings" && <Settings theme={theme} setTheme={setTheme} settings={settings} setSettings={setSettings} onClose={() => setSheet(null)} onDedication={remember} onInstall={() => setSheet("install")} />}
+      {sheet === "install" && <Install onClose={() => setSheet(null)} />}
       {sheet === "listen" && recitation.key && <Listen r={{ ...recitation, reciterName }} lang={settings.lang} onClose={() => setSheet(null)} />}
     </div>
   );

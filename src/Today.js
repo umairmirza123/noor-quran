@@ -7,6 +7,7 @@ import GlassWindow, { LargeWindow } from "./GlassWindow";
 import { PANES, WIN } from "./geometry";
 import Scene, { AIR } from "./Scene";
 import { Feelings } from "./Heal";
+import { Invitation } from "./Install";
 import { Shamsa } from "./Shamsa";
 
 const GREETING = {
@@ -85,7 +86,7 @@ function AllStars({ opened, first, onClose }) {
   );
 }
 
-export default function Today({ tod, night, opened, last, onDedication, onListen }) {
+export default function Today({ tod, night, opened, last, onDedication, onListen, onInstall }) {
   const daily = useDailyVerse();
   const [chosen, setChosen] = useState(null);
   const [pointed, setPointed] = useState(null);
@@ -159,6 +160,7 @@ export default function Today({ tod, night, opened, last, onDedication, onListen
       </section>
 
       {all && <AllStars opened={opened} first={chosen || next.n} onClose={() => setAll(false)} />}
+      <Invitation onOpen={onInstall} />
       <button className="dedication-line" onClick={onDedication}>
         <span lang="ar" className="arabic-name">رحمه الله</span>
         <span>In loving memory of <b>Sarwat Baig</b></span>
