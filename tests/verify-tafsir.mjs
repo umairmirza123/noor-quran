@@ -59,6 +59,9 @@ const fixed = blocks.filter((b) => b.corrected);
 check("the misprint at 2:2 is corrected to 32:1-2", fixed.length === 1 && fixed[0].at === "2:2" && fixed[0].refs.join() === "32:1,32:2", fixed.length);
 check("no source HTML or unmatched Arabic reaches the app",
   !blocks.some((b) => b.raw || (b.text && /<\/?[a-z][^>]*>|&[a-z]+;/i.test(b.text)) || (/^(p|h)$/.test(b.type) && /[\u0621-\u064a]/.test(b.text))));
+const gaps = blocks.filter((b) => b.text && /\b(Prophet|Messenger|Muhammad) [,.;:?!)\]](?! *may Allah.s peace)/.test(b.text));
+check("no gap where the blessing on the Prophet was lost", !gaps.length, gaps.slice(0, 5).map((b) => b.at).join());
+check("the blessing is never written twice", !blocks.some((b) => b.text && /\ufdfa[ ,]*\ufdfa/.test(b.text)));
 const noEnglish = passages.filter((p) => !p.blocks.some((b) => b.type === "p")).map((p) => p.first).join();
 check("English text everywhere except the 2 passages the source is missing", noEnglish === "60:7,68:17", noEnglish);
 

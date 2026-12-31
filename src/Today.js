@@ -132,7 +132,7 @@ export default function Today({ tod, night, opened, last, onDedication, onListen
           </div>
           <button className="continue" onClick={(e) => goFrom(e, place ? place.to : "surah/1")}>
             <span>
-              <small>{place ? "Continue reading" : "Light your first star"}</small>
+              <small>{place ? "Continue reading" : opened.length ? "Start reading" : "Light your first star"}</small>
               <strong>{next.e}</strong>
               <small>{place ? place.detail : "The Opening, 7 ayat"}</small>
             </span>

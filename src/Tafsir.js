@@ -93,7 +93,7 @@ export default function Tafsir({ ayah, load, translation, surahs }) {
       <p className="fine tafsir-credit">
         By Hafiz Ibn Kathir (d. 774 AH). Abridged English edition, from{" "}
         <a href={`https://quran.com/${ayah.replace(":", "/")}/tafsirs/en-tafisr-ibn-kathir`} target="_blank" rel="noreferrer">Quran.com</a>.
-        Quran quotations are shown in the King Fahd Complex text. “[Arabic not shown]” marks Arabic we couldn't confirm; its English follows.
+        Quran quotations are shown in the King Fahd Complex text. “[Arabic not shown]” marks Arabic we couldn't confirm; its English follows. Where the source lost the ﷺ after the Prophet's name and left a gap, we put it back.
       </p>
     </section>
   );
