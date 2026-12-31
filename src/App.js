@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./styles.css";
 import { SU, REC, LNG, SURAH_PAGES, BISMILLAH } from "./data";
 import { go, useRecitation, useRoute, useStored, useTimeOfDay } from "./hooks";
@@ -12,6 +12,8 @@ import Welcome from "./Welcome";
 import Install, { installed } from "./Install";
 import { AIR } from "./Scene";
 import { PageReader, SurahReader } from "./Reader";
+
+const Story = lazy(() => import("./seerah/Story"));
 
 /* Noor. In loving memory of Sarwat Baig, رحمه الله */
 
@@ -110,7 +112,7 @@ export default function App() {
     try { localStorage.setItem("noor_night", night ? "1" : "0"); } catch {} // read by index.html before the first paint
   }, [night]);
   // The strip around the phone's clock takes the colour of what is under it.
-  const bar = !welcomed || memorial !== null ? "#070B20" : !route[0] ? AIR[tod][0] : night ? "#0A0F26" : "#F2F6FA";
+  const bar = !welcomed || memorial !== null || route[0] === "seerah" ? "#070B20" : !route[0] ? AIR[tod][0] : night ? "#0A0F26" : "#F2F6FA";
   useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bar); }, [bar]);
   useEffect(() => { document.documentElement.style.setProperty("--quran-size", `${[22, 25, 28, 32, 37, 43][settings.size] || 28}px`); }, [settings.size]);
 
@@ -131,6 +133,7 @@ export default function App() {
   const reciterName = REC.find((r) => r.id === settings.rec)?.n;
 
   if (!welcomed || memorial !== null) return <Welcome again={welcomed} onDone={() => { const y = memorial; setWelcomed(true); setMemorial(null); if (y > 200) [0, 700].forEach((t) => setTimeout(() => document.querySelector(".dedication-line")?.scrollIntoView({ block: "center" }), t)); }} />;
+  if (a === "seerah") return <Suspense fallback={<div className="story night" />}><Story step={c} recitation={recitation} reciter={settings.rec} /></Suspense>;
   return (
     <div className={recitation.key ? "app has-player" : "app"}>
       {screen !== "quran" || (a !== "surah" && a !== "page") ? <button className="round settings-button" onClick={() => setSheet("settings")} aria-label="Settings"><Icon name="settings" /></button> : null}
