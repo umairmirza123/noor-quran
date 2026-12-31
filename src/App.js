@@ -8,39 +8,13 @@ import Library, { SurahRow } from "./Library";
 import Listen from "./Listen";
 import Search from "./Search";
 import Heal from "./Heal";
+import Welcome from "./Welcome";
 import { PageReader, SurahReader } from "./Reader";
 
 /* Noor. In loving memory of Sarwat Baig, رحمه الله */
 
 const TABS = [["", "today", "Today"], ["quran", "quran", "Quran"], ["search", "search", "Search"], ["heal", "heal", "Heal"], ["hifz", "hifz", "Hifz"]];
 const DEFAULTS = { mode: "study", lang: "en", lang2: "", rec: "ar.alafasy", size: 2 };
-
-const Dedication = () => (
-  <div className="dedication">
-    <p className="arabic-old" lang="ar">إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ</p>
-    <p>This app is built as a sadaqah jariyah in loving memory of</p>
-    <p className="dedication-name">Sarwat Baig</p>
-    <p className="arabic-old" lang="ar">رحمه الله</p>
-    <p>May Allah grant him the highest ranks in Jannah. Every ayah read, every heart healed, every word memorized through this app, may the reward reach him.</p>
-    <blockquote>
-      “When a person dies, their deeds come to an end except for three: ongoing charity, beneficial knowledge, or a righteous child who prays for them.”
-      <footer>Prophet Muhammad ﷺ, Sahih Muslim 1631</footer>
-    </blockquote>
-  </div>
-);
-
-function Welcome({ onDone }) {
-  return (
-    <div className="welcome">
-      <div className="welcome-arch" aria-hidden="true" />
-      <div className="welcome-in">
-        <div lang="ar" className="quran">{BISMILLAH}</div>
-        <Dedication />
-        <button className="button strong" autoFocus onClick={onDone}>Open Noor</button>
-      </div>
-    </div>
-  );
-}
 
 function Settings({ theme, setTheme, settings, setSettings, onClose, onDedication }) {
   const set = (k) => (v) => setSettings((x) => ({ ...x, [k]: v }));
@@ -120,6 +94,8 @@ export default function App() {
   const [welcomed, setWelcomed] = useStored("noor_welcomed", false);
   const settings = { ...DEFAULTS, ...stored };
   const [sheet, setSheet] = useState(null);
+  const [memorial, setMemorial] = useState(null); // where to return to after the memorial page
+  const remember = () => { setSheet(null); setMemorial(window.scrollY); };
   const recitation = useRecitation();
   const [toast, setToast] = useState(null);
   const timer = useRef(null);
@@ -148,7 +124,7 @@ export default function App() {
   const surahReader = (hifz) => <SurahReader key={`${hifz}-${n}`} s={SU[n - 1]} ayah={within(c, SU[n - 1].v)} hifz={hifz} {...shared} saved={saved} onSave={onSave} notes={notes} onNote={onNote} say={say} />;
   const reciterName = REC.find((r) => r.id === settings.rec)?.n;
 
-  if (!welcomed) return <Welcome onDone={() => setWelcomed(true)} />;
+  if (!welcomed || memorial !== null) return <Welcome again={welcomed} onDone={() => { const y = memorial; setWelcomed(true); setMemorial(null); if (y > 200) [0, 700].forEach((t) => setTimeout(() => document.querySelector(".dedication-line")?.scrollIntoView({ block: "center" }), t)); }} />;
   return (
     <div className={recitation.key ? "app has-player" : "app"}>
       {screen !== "quran" || (a !== "surah" && a !== "page") ? <button className="round settings-button" onClick={() => setSheet("settings")} aria-label="Settings"><Icon name="settings" /></button> : null}
@@ -159,7 +135,7 @@ export default function App() {
               : a === "quran" ? <Library view={["juz", "saved"].includes(b) ? b : "surahs"} opened={opened} saved={saved} notes={notes} onUnsave={onSave} />
                 : a === "search" ? <Search />
                   : a === "heal" ? <Heal mood={b} recitation={recitation} />
-                    : <Today tod={tod} night={night} opened={opened} last={last} onDedication={() => setSheet("dedication")} onListen={(keys) => recitation.play(keys, 0, settings.rec)} />}
+                    : <Today tod={tod} night={night} opened={opened} last={last} onDedication={remember} onListen={(keys) => recitation.play(keys, 0, settings.rec)} />}
       </main>
       <div className="dock">
         {recitation.key && <Player r={{ ...recitation, reciterName }} onOpen={() => setSheet("listen")} />}
@@ -170,9 +146,8 @@ export default function App() {
         </nav>
       </div>
       {toast && <div className="toast" role="status">{toast}</div>}
-      {sheet === "settings" && <Settings theme={theme} setTheme={setTheme} settings={settings} setSettings={setSettings} onClose={() => setSheet(null)} onDedication={() => setSheet("dedication")} />}
+      {sheet === "settings" && <Settings theme={theme} setTheme={setTheme} settings={settings} setSettings={setSettings} onClose={() => setSheet(null)} onDedication={remember} />}
       {sheet === "listen" && recitation.key && <Listen r={{ ...recitation, reciterName }} lang={settings.lang} onClose={() => setSheet(null)} />}
-      {sheet === "dedication" && <Sheet title="In loving memory" onClose={() => setSheet(null)}><Dedication /></Sheet>}
     </div>
   );
 }
