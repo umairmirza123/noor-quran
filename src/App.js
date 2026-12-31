@@ -4,7 +4,8 @@ import { SU, REC, LNG, SURAH_PAGES, BISMILLAH } from "./data";
 import { go, useRecitation, useRoute, useStored, useTimeOfDay } from "./hooks";
 import { Choice, Icon, Sheet } from "./ui";
 import Today from "./Today";
-import Library from "./Library";
+import Library, { SurahRow } from "./Library";
+import Listen from "./Listen";
 import Search from "./Search";
 import Heal from "./Heal";
 import { PageReader, SurahReader } from "./Reader";
@@ -31,7 +32,7 @@ const Dedication = () => (
 function Welcome({ onDone }) {
   return (
     <div className="welcome">
-      <div className="welcome-light" aria-hidden="true" />
+      <div className="welcome-arch" aria-hidden="true" />
       <div className="welcome-in">
         <div lang="ar" className="quran">{BISMILLAH}</div>
         <Dedication />
@@ -73,14 +74,14 @@ function Settings({ theme, setTheme, settings, setSettings, onClose, onDedicatio
   );
 }
 
-function Player({ r }) {
+function Player({ r, onOpen }) {
   const [s, a] = r.key.split(":").map(Number);
   const share = r.time.of ? r.time.at / r.time.of : 0;
   const on = r.status === "playing" || r.status === "loading";
   return (
     <div className="player" role="region" aria-label="Recitation">
       <input type="range" min="0" max="1000" value={Math.round(share * 1000)} aria-label="Position in the ayah" style={{ "--share": `${share * 100}%` }} onChange={(e) => r.seek(e.target.value / 1000)} />
-      <button className="player-name" onClick={() => go(`surah/${s}/${a}`)}>
+      <button className="player-name" onClick={onOpen} aria-label={`${SU[s - 1].e} ${a}. Open the listening view`}>
         <strong>{SU[s - 1].e} {a}</strong>
         <small>{r.status === "error" ? "Couldn't play. Check your connection." : r.status === "loading" ? "Loading" : r.reciterName}</small>
       </button>
@@ -98,11 +99,7 @@ const Hifz = () => (
     <p className="lead">Hide the words, recite from memory, and tap to check yourself. Start with the short surahs of Juz 30.</p>
     <div className="surah-list">
       {SU.filter((s) => s.n >= 78).reverse().map((s) => (
-        <button key={s.n} className="surah-row" onClick={() => go(`hifz/${s.n}`)}>
-          <span className="surah-no">{s.n}</span>
-          <span className="surah-name"><strong>{s.e}</strong><small>{s.v} ayat</small></span>
-          <span lang="ar" className="arabic-name">{s.a}</span>
-        </button>
+        <SurahRow key={s.n} s={s} to="hifz" />
       ))}
     </div>
   </div>
@@ -131,7 +128,7 @@ export default function App() {
   useEffect(() => { try { localStorage.setItem("noor_theme", theme); } catch {} }, [theme]);
   useEffect(() => {
     document.documentElement.dataset.theme = night ? "night" : "day";
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", night ? "#0F1D33" : "#EDF3F4");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", night ? "#0A0F26" : "#F2F6FA");
   }, [night]);
   useEffect(() => { document.documentElement.style.setProperty("--quran-size", `${[22, 25, 28, 32, 37, 43][settings.size] || 28}px`); }, [settings.size]);
 
@@ -162,11 +159,11 @@ export default function App() {
               : a === "quran" ? <Library view={["juz", "saved"].includes(b) ? b : "surahs"} opened={opened} saved={saved} notes={notes} onUnsave={onSave} />
                 : a === "search" ? <Search />
                   : a === "heal" ? <Heal mood={b} recitation={recitation} />
-                    : <Today tod={tod} opened={opened} last={last} onDedication={() => setSheet("dedication")} onListen={(keys) => recitation.play(keys, 0, settings.rec)} />}
+                    : <Today tod={tod} night={night} opened={opened} last={last} onDedication={() => setSheet("dedication")} onListen={(keys) => recitation.play(keys, 0, settings.rec)} />}
       </main>
       <div className="dock">
-        {recitation.key && <Player r={{ ...recitation, reciterName }} />}
-        <nav className="tabs" aria-label="Main">
+        {recitation.key && <Player r={{ ...recitation, reciterName }} onOpen={() => setSheet("listen")} />}
+        <nav className="tabs" aria-label="Main" style={{ "--at": Math.max(0, TABS.findIndex(([path]) => path === screen)) }}>
           {TABS.map(([path, icon, label]) => (
             <button key={label} aria-current={screen === path ? "page" : undefined} onClick={() => { if (screen === path && !b) window.scrollTo({ top: 0, behavior: "smooth" }); go(path); }}><Icon name={icon} size={24} /><span>{label}</span></button>
           ))}
@@ -174,6 +171,7 @@ export default function App() {
       </div>
       {toast && <div className="toast" role="status">{toast}</div>}
       {sheet === "settings" && <Settings theme={theme} setTheme={setTheme} settings={settings} setSettings={setSettings} onClose={() => setSheet(null)} onDedication={() => setSheet("dedication")} />}
+      {sheet === "listen" && recitation.key && <Listen r={{ ...recitation, reciterName }} lang={settings.lang} onClose={() => setSheet(null)} />}
       {sheet === "dedication" && <Sheet title="In loving memory" onClose={() => setSheet(null)}><Dedication /></Sheet>}
     </div>
   );

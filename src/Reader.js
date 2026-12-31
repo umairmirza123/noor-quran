@@ -4,12 +4,13 @@ import { go } from "./hooks";
 import { Choice, Icon, Problem, Sheet, Waiting, arabicDigits } from "./ui";
 import MushafPage from "./MushafPage";
 import Tafsir from "./Tafsir";
+import { Shamsa } from "./Shamsa";
 
 const MODES = [["mushaf", "Mushaf"], ["mixed", "Read"], ["study", "Study"]];
 const RTL = ["ur", "fa"];
 const replaceRoute = (path) => window.location.replace(`#/${path}`);
 
-function useSurah(n) {
+export function useSurah(n) {
   const [state, setState] = useState({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -23,7 +24,7 @@ function useSurah(n) {
   return [state, () => setAttempt((x) => x + 1)];
 }
 
-function useTranslation(s, code) {
+export function useTranslation(s, code) {
   const [state, setState] = useState({ ayahs: [], failed: false });
   useEffect(() => {
     let on = true;
@@ -157,7 +158,7 @@ export function SurahReader({ s, ayah, hifz, settings, setSettings, recitation, 
     <div className="column page reader">
       <button className="back-link" onClick={() => go(hifz ? "hifz" : "quran")}><Icon name="back" />{hifz ? "All short surahs" : "All surahs"}</button>
       <header className="surah-head">
-        <span lang="ar" className="arabic-name">{s.a}</span>
+        <Shamsa s={s}><span lang="ar" className="arabic-name">{s.a}</span></Shamsa>
         <h1>{s.e}</h1>
         <p>{s.m}. {s.t === "M" ? "Meccan" : "Medinan"}, {s.v} ayat, Juz {s.j}</p>
       </header>
@@ -190,11 +191,11 @@ export function SurahReader({ s, ayah, hifz, settings, setSettings, recitation, 
                 {mode === "study" && <>
                   {notes[key] && <button className="note" onClick={() => { setDraft(notes[key]); setSheet({ type: "note", key }); }}>{notes[key]}</button>}
                   <div className="ayah-actions">
-                    <button onClick={() => listen(v.num)}><Icon name={active ? "pause" : "play"} />{active ? "Pause" : "Listen"}</button>
-                    <button onClick={() => setSheet({ type: "tafsir", key })}><Icon name="tafsir" />Tafsir</button>
-                    <button aria-pressed={saved.includes(key)} onClick={() => onSave(key)}><Icon name={saved.includes(key) ? "saved" : "save"} />{saved.includes(key) ? "Saved" : "Save"}</button>
-                    <button onClick={() => { setDraft(notes[key] || ""); setSheet({ type: "note", key }); }}><Icon name="note" />Note</button>
-                    <button onClick={() => copy(v, tr)}><Icon name="copy" />Copy</button>
+                    <button className="wide" onClick={() => setSheet({ type: "tafsir", key })}><Icon name="tafsir" size={20} />Tafsir</button>
+                    <button className="wide" onClick={() => listen(v.num)}><Icon name={active ? "pause" : "play"} size={20} />{active ? "Pause" : "Listen"}</button>
+                    <button aria-label={saved.includes(key) ? "Remove from saved" : "Save"} aria-pressed={saved.includes(key)} onClick={() => { onSave(key); say(saved.includes(key) ? "Removed from saved" : "Saved"); }}><Icon name={saved.includes(key) ? "saved" : "save"} /></button>
+                    <button aria-label="Note" onClick={() => { setDraft(notes[key] || ""); setSheet({ type: "note", key }); }}><Icon name="note" /></button>
+                    <button aria-label="Copy" onClick={() => copy(v, tr)}><Icon name="copy" /></button>
                   </div>
                 </>}
               </article>

@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
 import { SU, JUZ_PAGES } from "./data";
-import { go } from "./hooks";
+import { go, goFrom } from "./hooks";
+import { Medal } from "./Shamsa";
 import { Choice, Icon } from "./ui";
 
-const SurahRow = ({ s, opened, onOpen }) => (
-  <button className="surah-row" onClick={() => onOpen(s)}>
-    <span className={opened ? "surah-no lit" : "surah-no"}>{s.n}</span>
+export const SurahRow = ({ s, opened, to = "surah" }) => (
+  <button className="surah-row" onClick={(e) => goFrom(e, `${to}/${s.n}`)}>
+    <Medal n={s.n} lit={opened} />
     <span className="surah-name"><strong>{s.e}</strong><small>{s.m}, {s.v} ayat</small></span>
     <span lang="ar" className="arabic-name">{s.a}</span>
   </button>
@@ -25,7 +26,7 @@ function Surahs({ opened }) {
       <div className="pills">
         {[["all", "All"], ["M", "Meccan"], ["D", "Medinan"]].map(([v, l]) => <button key={v} aria-pressed={from === v} onClick={() => setFrom(v)}>{l}</button>)}
       </div>
-      <div className="surah-list">{list.map((s) => <SurahRow key={s.n} s={s} opened={opened.includes(s.n)} onOpen={(x) => go(`surah/${x.n}`)} />)}</div>
+      <div className="surah-list">{list.map((s) => <SurahRow key={s.n} s={s} opened={opened.includes(s.n)} />)}</div>
       {!list.length && <p className="empty">No surah matches “{q}”. Try part of the name, such as “rahman”, or a number from 1 to 114.</p>}
     </>
   );
@@ -34,7 +35,7 @@ function Surahs({ opened }) {
 const Juz = () => (
   <div className="juz-grid">
     {JUZ_PAGES.slice(1).map((page, i) => (
-      <button key={page} onClick={() => go(`page/${page}`)}><strong>Juz {i + 1}</strong><small>Page {page}</small></button>
+      <button key={page} aria-label={`Juz ${i + 1}, page ${page}`} onClick={() => go(`page/${page}`)}><b>{i + 1}</b><small>Page {page}</small></button>
     ))}
   </div>
 );

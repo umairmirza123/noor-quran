@@ -3,6 +3,14 @@ import { API, SU, MOODS, quranApi } from "./data";
 import { go } from "./hooks";
 import { Icon, Problem, Waiting } from "./ui";
 
+const TINTS = [["#5CB6F0", "#1D4C9E"], ["#FFC54D", "#B0610F"], ["#7F9BEE", "#36358C"], ["#5FD9A0", "#0E6A5A"], ["#B58CF0", "#4F2E8F"], ["#FFD77A", "#2B6A8E"], ["#6FE0DA", "#136878"], ["#F79A9A", "#8A3463"]];
+export const tint = (i) => ({ "--top": TINTS[i % 8][0], "--deep": TINTS[i % 8][1] });
+
+// Each feeling is a small window with its own colour of light.
+export const Feelings = () => Object.entries(MOODS).map(([k, m], i) => (
+  <button key={k} className="niche" style={{ ...tint(i), animationDelay: `${i * 45}ms` }} onClick={() => go(`heal/${k}`)}><span>{m.label}</span></button>
+));
+
 // Ayat for a feeling, one at a time, beside a light that slowly grows and fades.
 function Verses({ mood, recitation }) {
   const { verses, label, reciter } = MOODS[mood];
@@ -23,8 +31,8 @@ function Verses({ mood, recitation }) {
   const [s, a] = v ? v.key.split(":").map(Number) : [];
   const listening = v && recitation.key === v.key;
   return (
-    <div className="heal">
-      <div className="breath" aria-hidden="true" />
+    <div className="heal" style={tint(Object.keys(MOODS).indexOf(mood))}>
+      <div className="breath" aria-hidden="true"><i /><i /></div>
       <div className="column page">
         <button className="back-link" onClick={() => go("heal")}><Icon name="back" />All feelings</button>
         <h1>{label}</h1>
@@ -56,7 +64,7 @@ export default function Heal({ mood, recitation }) {
     <div className="column page">
       <h1>How are you feeling?</h1>
       <p className="lead">Choose what is closest. You'll see a few ayat to read slowly or listen to.</p>
-      <div className="feeling-list">{Object.entries(MOODS).map(([k, m]) => <button key={k} onClick={() => go(`heal/${k}`)}>{m.label}<Icon name="forward" /></button>)}</div>
+      <div className="niches"><Feelings /></div>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { flushSync } from "react-dom";
 import { audioSrc } from "./data";
 
 // Saved in this browser only.
@@ -13,10 +14,24 @@ export function useStored(key, initial) {
 // Address-bar routes (#/surah/2/255), so the phone's back button works.
 const parse = () => window.location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
 export const go = (path) => { window.location.hash = `/${path}`; };
+// Opens a surah with its medallion growing into the page.
+export const goFrom = (e, path) => {
+  const m = e.currentTarget.querySelector(".medal, .shamsa");
+  if (m) m.style.viewTransitionName = "shamsa";
+  go(path);
+};
 export function useRoute() {
   const [route, setRoute] = useState(parse);
   useEffect(() => {
-    const on = () => setRoute(parse());
+    let from = parse();
+    const place = (r) => (["surah", "page"].includes(r[0]) ? "reader" : r[0] === "quran" ? "quran" : r.slice(0, 2).join("/"));
+    const on = () => {
+      const to = parse(), moved = place(to) !== place(from);
+      from = to;
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (moved && !still && document.startViewTransition) document.startViewTransition(() => flushSync(() => setRoute(to)));
+      else setRoute(to);
+    };
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
@@ -85,7 +100,8 @@ export function useRecitation() {
     const { keys, at } = list.current;
     if (at + d >= 0 && at + d < keys.length) start(at + d);
   }, [start]);
+  const jump = useCallback((at) => { if (at >= 0 && at < list.current.keys.length) start(at); }, [start]);
   const seek = useCallback((share) => { const el = audio.current; if (el.duration) el.currentTime = share * el.duration; }, []);
   const { keys, at } = list.current;
-  return { ...now, time, play, toggle, step, stop, seek, hasPrev: at > 0, hasNext: at + 1 < keys.length };
+  return { ...now, time, keys, at, play, toggle, step, jump, stop, seek, hasPrev: at > 0, hasNext: at + 1 < keys.length };
 }

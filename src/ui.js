@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 
 const paths = {
-  today: <><path d="M3 17h18" /><path d="M7 17a5 5 0 0 1 10 0" /><path d="M12 5v3M4.5 9.5l2 2M19.5 9.5l-2 2M8 21h8" /></>,
+  today: <><path d="M5.5 20.5V11C5.5 7 9 6 12 3c3 3 6.5 4 6.5 8v9.5z" /><path d="m12 10 1.3 2.2 2.2 1.3-2.2 1.3L12 17l-1.3-2.2-2.2-1.3 2.2-1.3z" fill="currentColor" stroke="none" /></>,
   quran: <><path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5z" /><path d="M12 6.5V19.5" /></>,
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.3-4.3" /></>,
   heal: <path d="M12 20S4 15.3 4 9.5A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 20 9.5C20 15.3 12 20 12 20z" />,
@@ -27,7 +27,7 @@ export const Icon = ({ name, size = 22 }) => (
 export const arabicDigits = (n) => String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
 
 // A panel that rises from the bottom on phones and opens from the side on wide screens.
-export function Sheet({ title, onClose, children }) {
+export function Sheet({ title, onClose, children, className = "" }) {
   const ref = useRef(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -39,7 +39,7 @@ export function Sheet({ title, onClose, children }) {
     return () => { document.body.classList.remove("no-scroll"); if (before && before.focus) before.focus({ preventScroll: true }); };
   }, []);
   return (
-    <dialog ref={ref} className="sheet" aria-label={title}
+    <dialog ref={ref} className={`sheet ${className}`} aria-label={title}
       onCancel={(e) => { e.preventDefault(); close.current(); }}
       onClick={(e) => { if (e.target === ref.current) close.current(); }}>
       <div className="sheet-in">
