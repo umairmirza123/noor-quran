@@ -8,7 +8,7 @@
   --quran-size:28px;
   --show:"El Messiri","Alegreya Sans",sans-serif;--ui:"Alegreya Sans",system-ui,sans-serif;--read:"Alegreya",Georgia,serif;
   --quran:"UthmanicHafs","Amiri Quran",serif;--dock:70px;
-  --lattice:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' fill='none' stroke='%23000' stroke-width='1.3'%3E%3Cpath d='M22 0l6.4 6.4h9.2v9.2L44 22l-6.4 6.4v9.2h-9.2L22 44l-6.4-6.4H6.4v-9.2L0 22l6.4-6.4V6.4h9.2zM0 5l5-5M39 0l5 5M0 39l5 5M39 44l5-5'/%3E%3C/svg%3E");
+  --lattice:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' fill='none' stroke='%23000' stroke-width='1.3'%3E%3Cpath d='M22.0 7.0L26.4 11.4L32.6 11.4L32.6 17.6L37.0 22.0L32.6 26.4L32.6 32.6L26.4 32.6L22.0 37.0L17.6 32.6L11.4 32.6L11.4 26.4L7.0 22.0L11.4 17.6L11.4 11.4L17.6 11.4Z'/%3E%3Ccircle cx='22' cy='22' r='6'/%3E%3Cpath d='M5 0A5 5 0 0 1 0 5M39 0A5 5 0 0 0 44 5M0 39A5 5 0 0 1 5 44M44 39A5 5 0 0 0 39 44'/%3E%3C/svg%3E");
 }
 [data-theme="night"],.night{
   --air:#0A0F26;--sheet:#131A3A;--wash:#1C2550;--line:#2D3868;
@@ -201,12 +201,43 @@ svg{flex:none}
 .niche-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:18px 20px 8px;scrollbar-width:none;max-width:1120px;margin:0 auto}
 .niche-row::-webkit-scrollbar{display:none}
 .niche-row .niche{flex:0 0 122px;height:172px;scroll-snap-align:center}
-.niche{position:relative;display:grid;align-items:end;justify-items:center;padding:0 8px 16px;overflow:hidden;color:#fff;border-radius:50% 50% 16px 16px/40% 40% 16px 16px;background:radial-gradient(70% 48% at 50% 34%,var(--top),transparent),linear-gradient(color-mix(in srgb,var(--top) 55%,var(--deep)),var(--deep) 72%);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--top) 60%,transparent);animation:lift .6s cubic-bezier(.2,.8,.2,1) backwards}
-.niche::before{content:"";position:absolute;inset:0;background:#fff;opacity:.34;-webkit-mask:var(--lattice) 50% 0,linear-gradient(#000,transparent 72%);-webkit-mask-composite:source-in;mask:var(--lattice) 50% 0 intersect,linear-gradient(#000,transparent 72%);transition:opacity .4s,transform 1.2s cubic-bezier(.2,.8,.2,1)}
-.niche:hover::before,.niche:active::before{opacity:.8;transform:scale(1.14)}
-.niche span{position:relative;font:600 20px/1.2 var(--show);text-align:center}
-.niches{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:14px}
-.niches .niche{height:206px}.niches .niche span{font-size:24px}
+.niche{position:relative;isolation:isolate;display:grid;align-items:end;justify-items:center;padding:0 8px 15px;overflow:hidden;color:#fff;border-radius:50% 50% 16px 16px/40% 40% 16px 16px;background:var(--deep);animation:lift .6s cubic-bezier(.2,.8,.2,1) backwards;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s;-webkit-tap-highlight-color:transparent}
+.niche::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;background:linear-gradient(transparent 62%,color-mix(in srgb,var(--deep) 88%,#060A1E) 91%);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--top) 78%,#fff),inset 0 0 0 4.5px color-mix(in srgb,var(--deep) 70%,transparent);pointer-events:none}
+.niche span{position:relative;z-index:2;font:600 20px/1.2 var(--show);text-align:center;text-shadow:0 1px 8px rgba(6,10,30,.6)}
+.mood-scene{position:absolute;inset:0;width:100%;height:100%;transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.niche:hover,.niche:focus-visible{box-shadow:0 8px 30px color-mix(in srgb,var(--top) 45%,transparent)}
+@media (hover:hover){.niche:hover{transform:translateY(-4px)}.niche:hover .mood-scene{transform:scale(1.09)}}
+.niche:active{transform:scale(.97)}
+/* What moves in the scenes */
+.twinkle{animation:star 4s ease-in-out infinite}
+.breathe{animation:lamp 7s ease-in-out infinite}
+.spin{animation:turn 90s linear infinite}.spin.slow{animation-duration:60s}
+.float{animation:float 11s ease-in-out infinite}@keyframes float{50%{transform:translateX(9px)}}
+.mote{animation:mote 7s linear infinite;opacity:0}@keyframes mote{0%{transform:translate(0,0);opacity:0}20%,60%{opacity:.95}50%{transform:translate(7px,-44px)}100%{transform:translate(-4px,-92px);opacity:0}}
+.roll{animation:roll 7s linear infinite}.roll.back{animation:roll 9s linear infinite reverse}@keyframes roll{to{transform:translateX(-40px)}}
+.settle-sea{transform:scaleY(.42);animation:settle-sea 15s ease-in-out infinite}@keyframes settle-sea{0%,12%,100%{transform:scaleY(1.15)}55%,86%{transform:scaleY(.3)}}
+.ease-in{animation:ease-in 15s ease-in-out infinite}@keyframes ease-in{0%,12%,100%{opacity:.3}55%,86%{opacity:1}}
+.part{animation:part-l 15s ease-in-out infinite;transform:translateX(-46px)}.part.right{animation-name:part-r;transform:translateX(44px)}
+@keyframes part-l{0%,12%,100%{transform:translateX(10px)}55%,86%{transform:translateX(-52px)}}@keyframes part-r{0%,12%,100%{transform:translateX(-14px)}55%,86%{transform:translateX(50px)}}
+.sunrise{animation:sunrise 14s ease-in-out infinite}@keyframes sunrise{0%,100%{transform:translateY(26px)}50%,75%{transform:translateY(0)}}
+.wheat{animation:wheat 5s ease-in-out infinite}@keyframes wheat{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(5deg)}}
+.rain{transform:translate(var(--x),var(--y));animation:rain 1.8s linear infinite}@keyframes rain{0%{transform:translate(var(--x),92px);opacity:0}12%,80%{opacity:.85}100%{transform:translate(calc(var(--x) - 16px),176px);opacity:0}}
+.sprig{animation:wheat 6s ease-in-out infinite}
+.stem{stroke-dasharray:100;animation:stem 13s ease-in-out infinite}@keyframes stem{0%{stroke-dashoffset:100}32%,90%{stroke-dashoffset:0;opacity:1}97%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:100;opacity:0}}
+.leaf{animation:leaf 13s cubic-bezier(.3,1.2,.5,1) infinite backwards}@keyframes leaf{0%,10%{transform:scale(0) rotate(30deg)}28%,87%{transform:scale(1);opacity:1}94%,100%{transform:scale(1);opacity:0}}
+.bloom{animation:bloom 13s cubic-bezier(.3,1.3,.5,1) infinite}@keyframes bloom{0%,34%{transform:scale(0) rotate(-60deg)}48%,90%{transform:scale(1);opacity:1}97%,100%{transform:scale(1);opacity:0}}
+.swing-lamp{transform-origin:80px -4px;animation:swing-lamp 6s ease-in-out infinite}@keyframes swing-lamp{0%,100%{transform:rotate(-3.6deg)}50%{transform:rotate(3.6deg)}}
+.flicker{animation:flicker 3.4s ease-in-out infinite}@keyframes flicker{0%,100%{opacity:.85}30%{opacity:1}55%{opacity:.78}75%{opacity:.96}}
+.flame{transform-origin:80px 111px;animation:flame 1.7s ease-in-out infinite}@keyframes flame{0%,100%{transform:scale(1)}40%{transform:scale(.92,1.09)}70%{transform:scale(1.05,.95)}}
+.lead{animation:lead 1.9s linear infinite}@keyframes lead{to{stroke-dashoffset:-12}}
+.shine{animation:shine 5s ease-in-out infinite}@keyframes shine{0%,100%{opacity:.2;transform:translateX(-5px)}50%{opacity:.95;transform:translateX(5px)}}
+.rock{transform-origin:80px 166px;animation:rock 5.5s ease-in-out infinite}@keyframes rock{0%,100%{transform:rotate(-2.6deg)}50%{transform:translateY(1.6px) rotate(2.6deg)}}
+.look{transform-origin:0 0;animation:look 14s ease-in-out infinite}@keyframes look{0%,42%,100%{transform:rotate(3deg)}56%,88%{transform:translateX(3px) rotate(-3deg)}}
+.arrive{animation:arrive 14s ease-in-out infinite}@keyframes arrive{0%,22%{transform:translate(84px,-86px);opacity:0}28%{opacity:1}48%,86%{transform:none;opacity:1}90%{transform:none;opacity:1}100%{transform:translate(0,0);opacity:0}}
+.beat{transform-origin:-4px -10px;animation:beat 14s linear infinite}@keyframes beat{0%,24%,28%,32%,36%,40%,44%{transform:scaleY(1.5)}26%,30%,34%,38%,42%{transform:scaleY(-1.7)}48%,100%{transform:scaleY(1)}}
+.niches{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media (min-width:600px){.niches{grid-template-columns:repeat(4,1fr)}.column.page:has(>.niches){max-width:820px}}
+.niches .niche{height:auto;aspect-ratio:.76}.niches .niche span{font-size:24px}
 .dedication-line{display:grid;justify-items:center;gap:2px;text-align:center;width:100%;padding:22px 20px 14px}
 .dedication-line .arabic-name{color:var(--light-text);font-size:28px}
 
@@ -243,12 +274,12 @@ mark{background:var(--glow);color:inherit;border-radius:3px;box-shadow:0 0 0 2px
 .heal .column{position:relative;padding-right:20px}
 .heal .back-link,.heal .count{color:#E3E9FA}.heal .link{color:#fff}
 .app:has(.heal) .settings-button{background:none;color:#fff}
+.heal-arch{width:154px;height:196px;margin:-34px auto 14px;view-transition-name:mood;pointer-events:none}.heal-arch::before{background:none}
+.heal h1{margin:0;text-align:center}
 .breath{position:absolute;left:50%;top:96px;width:min(92vw,470px);height:min(150vw,690px);transform:translateX(-50%)}
 .breath i{position:absolute;inset:0;border-radius:50% 50% 0 0/36% 36% 0 0;background:radial-gradient(62% 46% at 50% 40%,var(--top),transparent);animation:breath 10s ease-in-out infinite}
-.breath i+i{background:var(--top);opacity:.3;-webkit-mask:var(--lattice) 50% 0,radial-gradient(60% 50% at 50% 42%,#000,transparent);-webkit-mask-composite:source-in;mask:var(--lattice) 50% 0 intersect,radial-gradient(60% 50% at 50% 42%,#000,transparent);animation-name:breath-lattice}
 @keyframes breath{0%,100%{opacity:.2;transform:scale(.88)}45%,55%{opacity:.52;transform:scale(1.04)}}
-@keyframes breath-lattice{0%,100%{opacity:.12}45%,55%{opacity:.4}}
-.heal-verse{min-height:290px;display:grid;align-content:center;justify-items:center;gap:14px;animation:settle .6s ease}
+.heal-verse{min-height:210px;padding-top:12px;display:grid;align-content:center;justify-items:center;gap:14px;animation:settle .6s ease}
 .heal-verse .quran,.heal-verse .translation{text-align:center}
 .heal-verse .quran{text-shadow:0 1px 14px rgba(8,14,40,.55)}.heal-verse .translation{text-shadow:0 1px 8px rgba(8,14,40,.6)}
 @keyframes settle{from{opacity:0}}
@@ -409,6 +440,7 @@ textarea{width:100%;padding:14px;border-radius:16px;border:1.5px solid var(--lin
 /* Moving between screens */
 ::view-transition-old(root){animation:leave .22s ease both}
 ::view-transition-new(root){animation:enter .5s cubic-bezier(.2,.8,.2,1) both}
+::view-transition-group(mood){animation-duration:.75s;animation-timing-function:cubic-bezier(.3,.9,.3,1)}
 ::view-transition-group(shamsa){animation-duration:.6s;animation-timing-function:cubic-bezier(.3,.9,.3,1)}
 @keyframes leave{to{opacity:0}}
 @keyframes enter{from{opacity:0;transform:translateY(14px)}}

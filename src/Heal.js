@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
 import { API, SU, MOODS, quranApi } from "./data";
 import { go } from "./hooks";
+import MoodScene from "./MoodScene";
 import { Icon, Problem, Waiting } from "./ui";
 
 const TINTS = [["#5CB6F0", "#1D4C9E"], ["#FFC54D", "#B0610F"], ["#7F9BEE", "#36358C"], ["#5FD9A0", "#0E6A5A"], ["#B58CF0", "#4F2E8F"], ["#FFD77A", "#2B6A8E"], ["#6FE0DA", "#136878"], ["#F79A9A", "#8A3463"]];
 export const tint = (i) => ({ "--top": TINTS[i % 8][0], "--deep": TINTS[i % 8][1] });
 
-// Each feeling is a small window with its own colour of light.
+// Each feeling is a small window onto its own scene. It grows into the arch above the ayat, and never sits behind Quran text.
+const enter = (e, k) => { e.currentTarget.style.viewTransitionName = "mood"; go(`heal/${k}`); };
 export const Feelings = () => Object.entries(MOODS).map(([k, m], i) => (
-  <button key={k} className="niche" style={{ ...tint(i), animationDelay: `${i * 45}ms` }} onClick={() => go(`heal/${k}`)}><span>{m.label}</span></button>
+  <button key={k} className="niche" style={{ ...tint(i), animationDelay: `${i * 45}ms` }} onClick={(e) => enter(e, k)}><MoodScene mood={k} /><span>{m.label}</span></button>
 ));
 
 // Ayat for a feeling, one at a time, beside a light that slowly grows and fades.
@@ -32,9 +34,10 @@ function Verses({ mood, recitation }) {
   const listening = v && recitation.key === v.key;
   return (
     <div className="heal" style={tint(Object.keys(MOODS).indexOf(mood))}>
-      <div className="breath" aria-hidden="true"><i /><i /></div>
+      <div className="breath" aria-hidden="true"><i /></div>
       <div className="column page">
         <button className="back-link" onClick={() => go("heal")}><Icon name="back" />All feelings</button>
+        <div className="niche heal-arch" aria-hidden="true"><MoodScene mood={mood} /></div>
         <h1>{label}</h1>
         {error && <Problem retry={() => setAttempt((n) => n + 1)}>These ayat couldn't be loaded. Check your connection and try again.</Problem>}
         {!data && !error && <Waiting>Loading ayat</Waiting>}
