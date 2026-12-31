@@ -1,68 +1,8 @@
 import { memo } from "react";
+import { ClothShades, Praying, Reader, Walker } from "./People";
 import SkyPath from "./SkyPath";
 
-// The world around the window. Everyone in it is drawn simply, modestly and without a face.
-
-const Head = ({ x = 0, y = -82, skin, cap = "#F7F4EA", beard }) => (
-  <g transform={`translate(${x} ${y})`}>
-    <path d="M-3.6 4H3.6V13H-3.6Z" fill={skin} /><circle r="7.6" fill={skin} />
-    {beard && <path d="M-3 2Q1 5 7.4 1Q8 9 2 10.5Q-3 9 -3 2Z" fill="#3A2A24" />}
-    <path d="M-7.8 -1.5Q-8 -10.5 0 -10.5Q8 -10.5 7.8 -2.5Z" fill={cap} />
-  </g>
-);
-const Veil = ({ d, face, colour, skin }) => <><path d={d} fill={colour} /><ellipse cx={face[0]} cy={face[1]} rx="3.6" ry="5.2" fill={skin} /></>;
-
-const Reader = ({ x, y, k, flip, woman, robe, shade, veil, skin }) => (
-  <g transform={`translate(${x} ${y}) scale(${flip ? -k : k} ${k})`}>
-    <g fill="#7A4E33"><rect x="-22" y="-27" width="52" height="5" rx="2" /><rect x="-23" y="-56" width="5" height="34" rx="2" /><rect x="-20" y="-50" width="4" height="7" /><path d="M-19 -23h4v23h-4zM23 -23h4v23h-4z" /></g>
-    <path d={woman ? "M-10 -27Q-12 -42 2 -42L20 -41Q30 -40 31 -30L35 -3L8 -3L10 -26Z" : "M-10 -27Q-12 -42 2 -42L20 -41Q29 -40 29 -30L30 -4L17 -4L17 -26Z"} fill={shade} />
-    <path d="M16 -5h14q5 0 6 5h-20z" fill="#2B2A3A" />
-    <path d="M-10 -27C-13 -52 -10 -71 2 -72C12 -71 13 -52 12 -27Z" fill={robe} />
-    <g className="nod">
-      {woman ? <Veil d="M-9 -80Q-7 -92 4 -92Q15 -91 14 -78Q14 -66 17 -52Q3 -45 -13 -50Q-10 -66 -9 -80Z" face={[10.5, -79]} colour={veil} skin={skin} /> : <Head x={4} y={-81} skin={skin} beard />}
-    </g>
-    <path d="M3 -61Q7 -47 23 -49" fill="none" stroke={woman ? veil : robe} strokeWidth="7.5" strokeLinecap="round" />
-    <path d="M3 -61Q7 -47 23 -49" fill="none" stroke="#10183A" strokeOpacity=".13" strokeWidth="7.5" strokeLinecap="round" />
-    <circle cx="24" cy="-49.5" r="3.3" fill={skin} />
-    <g transform="translate(29 -53) rotate(-24)"><path d="M-11 3L0 6L11 3V-3L0 0L-11 -3Z" fill="#0F6B57" /><path d="M-10 -4Q-5 -7 0 -3Q5 -7 10 -4V1Q5 -2 0 2Q-5 -2 -10 1Z" fill="#FFFDF3" /><path className="leaf-turn" d="M0 -3Q5 -9 9 -6V-1Q5 -4 0 2Z" fill="#F1EAD2" /></g>
-  </g>
-);
-
-const Walker = ({ i, from, to, y0, y1, at, robe, woman, veil, skin, child, size = 1, time = 26 }) => (
-  <g className="walk" style={{ "--x0": `${from}px`, "--x1": `${to}px`, "--s0": size, "--s1": size * 0.42, "--y0": `${y0}px`, "--y1": `${y1}px`, "--rest": at, animationDuration: `${time}s`, animationDelay: `${-i * 4.7}s` }}>
-    <g className="step">
-      <g className="legs"><path d="M-3 -14L-7 0" /><path d="M3 -14L7 0" /></g>
-      <path d={woman ? "M-8 -66Q0 -74 8 -66L17 -5Q0 -1 -17 -5Z" : "M-8 -66Q0 -74 8 -66L13 -9Q0 -5 -13 -9Z"} fill={robe} />
-      {woman ? <Veil d="M-10 -80Q-10 -92 0 -92Q10 -92 10 -80L14 -46Q0 -39 -14 -46Z" face={[-6.4, -79]} colour={veil} skin={skin} />
-        : <><path className="arm" d="M1 -62L4 -38" stroke={robe} strokeWidth="7" strokeLinecap="round" /><path className="arm" d="M1 -62L4 -38" stroke="#10183A" strokeOpacity=".16" strokeWidth="7" strokeLinecap="round" /><g transform="scale(-1 1)"><Head y={-79} skin={skin} beard={!child} /></g></>}
-    </g>
-  </g>
-);
-
-// One person in prayer. Everyone moves together: standing, bowing, standing, prostrating, sitting, prostrating.
-const Praying = ({ x, y, size, woman, robe, veil, skin }) => (
-  <g transform={`translate(${x} ${y}) scale(${-size} ${size})`}>
-    <path d="M-34 1h84l-5 6h-86z" fill={woman ? "#8C3F5C" : "#1F6A62"} opacity=".9" />
-    <g className="stand">
-      <path d={woman ? "M-16 0L-9 -64Q0 -74 9 -64L17 0Z" : "M-11 0L-9 -64Q0 -74 9 -64L12 0Z"} fill={robe} />
-      {woman ? <Veil d="M-9 -79Q-8 -92 2 -92Q12 -91 11 -78L13 -36Q0 -30 -13 -36Z" face={[8, -79]} colour={veil} skin={skin} /> : <><path d="M0 -58L11 -47L4 -45" fill="none" stroke="#10183A" strokeOpacity=".22" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /><Head x={2} y={-79} skin={skin} beard /></>}
-    </g>
-    <g className="bow">
-      <path d={woman ? "M-13 0L-10 -44L6 -46L13 0Z" : "M-9 0L-10 -44L6 -46L9 0Z"} fill={robe} /><path d="M-10 -40Q-10 -55 4 -55L31 -53Q36 -46 30 -41L4 -36Z" fill={robe} />
-      <path d="M27 -46L9 -23" stroke={woman ? veil : robe} strokeWidth="6" strokeLinecap="round" /><path d="M27 -46L9 -23" stroke="#10183A" strokeOpacity=".18" strokeWidth="6" strokeLinecap="round" />
-      {woman ? <Veil d="M12 -56Q40 -62 49 -48Q50 -38 40 -35Q24 -30 12 -36Z" face={[45, -43]} colour={veil} skin={skin} /> : <g transform="translate(41 -47) rotate(78)"><Head y={0} skin={skin} beard /></g>}
-    </g>
-    <g className="bend">
-      <path d="M-28 0Q-32 -13 -21 -19Q-15 -33 1 -29Q22 -23 33 -7L27 0Z" fill={robe} />
-      <path d="M22 -13L31 -1" stroke={woman ? veil : robe} strokeWidth="6" strokeLinecap="round" />
-      {woman ? <Veil d="M2 -29Q30 -27 46 -6L43 0L14 0Z" face={[42, -3.6]} colour={veil} skin={skin} /> : <g transform="translate(39 -7.5) rotate(112)"><Head y={0} skin={skin} beard /></g>}
-    </g>
-    <g className="sit">
-      <path d="M-17 0Q-20 -14 -10 -17L-10 -42Q0 -52 9 -42L11 -18L24 -15Q28 -6 24 0Z" fill={robe} />
-      {woman ? <Veil d="M-9 -56Q-8 -69 2 -69Q12 -68 11 -55L16 -18Q0 -12 -13 -18Z" face={[8, -56]} colour={veil} skin={skin} /> : <><path d="M3 -38L18 -17" stroke="#10183A" strokeOpacity=".2" strokeWidth="6" strokeLinecap="round" /><Head x={2} y={-56} skin={skin} beard /></>}
-    </g>
-  </g>
-);
+// The world around the window.
 
 // The window is the front of a mosque: a wall on each side with a lit doorway, and two minarets.
 const Mosque = ({ box, wall, dome, lamp, trim }) => {
@@ -123,6 +63,7 @@ export default memo(function Scene({ tod, box, onSun }) {
   const sky = (f) => (w > 795 ? 30 : win[1] - 4) + (g - win[1] - 90) * f;
   return (
     <svg className="scene" viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden="true">
+      <ClothShades />
       {!day && tod !== "sunset" && <Stars w={w} g={g} />}
       <SkyPath box={box} onMove={onSun} />
       {day && <><Cloud w={w} y={sky(0.2)} time={110} wait={-16} size={1.1} fill={warm ? "#FFF1D6" : "#fff"} /><Cloud w={w} y={sky(0.42)} time={140} wait={-112} size={0.85} fill={warm ? "#FFF1D6" : "#fff"} /></>}
@@ -134,15 +75,15 @@ export default memo(function Scene({ tod, box, onSun }) {
       {day && <><Tree x={cx - side - 62 * k} y={g + 16 * k} size={0.8 * k} leaf={leaf[0]} light={leaf[1]} /><Tree x={cx + side + 64 * k} y={g + 14 * k} size={0.74 * k} leaf={leaf[0]} light={leaf[1]} wait={-4} /></>}
       {tod === "morning" && <><Flowers w={w} y={g + band * 0.42} tall={band * 0.5} /></>}
       {garden && <>
-        <Reader x={cx - 1.3 * u} y={feet} k={1.06 * k} robe="#F6F3E8" shade="#DDD8C6" skin="#C98F68" /><Reader x={cx + 1.3 * u} y={feet} k={1.06 * k} flip woman robe="#7B5EA7" shade="#664B8E" veil="#C9B2E8" skin="#E0B08C" />
+        <Reader x={cx - 1.32 * u} y={feet} k={0.95 * k} robe="#F4EFE2" shade="#7C6A4A" skin="#C68E67" /><Reader x={cx + 1.32 * u} y={feet} k={0.95 * k} flip woman robe="#6B4E9E" shade="#5B4189" veil="#CDB9EA" skin="#E2B491" />
         {[-2, -1.2, 1, 1.9].map((f, i) => <path key={f} className="fall" style={{ "--x": `${cx + f * u}px`, "--g": `${g}px`, animationDelay: `${-i * 3.4}s` }} d="M0 0Q5 -5 9 0Q5 4 0 0Z" fill={warm ? "#E2A53C" : "#7CCB78"} />)}
       </>}
       {walk && [
-        [-1.7, -1, 0.1, { robe: "#F3EEDD", skin: "#C98F68" }], [1.8, 1, 0.16, { woman: true, robe: "#1F6F78", veil: "#7CC7C4", skin: "#E0B08C" }], [-0.7, -1, 0.34, { robe: "#C7D3EA", skin: "#8A5A3C" }],
-        [0.9, 1, 0.5, { woman: true, robe: "#8C3F5C", veil: "#F0B7BE", skin: "#B98260", size: 0.96 }], [1.35, 1, 0.24, { robe: "#E8C983", skin: "#E0B08C", size: 0.64, child: true }], [-1.2, -1, 0.62, { robe: "#DDE8DA", skin: "#C98F68" }],
-      ].map(([f, s, at, who], i) => <Walker key={i} i={i} {...who} size={(who.size || 1) * k} from={cx + f * u} to={cx + s * (side + 17 * k)} y0={g + band} y1={g + 4} at={at} />)}
-      {tod === "night" && <><Praying x={cx - 1.62 * u} y={feet} size={0.86 * k} robe="#F3EEDD" skin="#C98F68" /><Praying x={cx - 0.6 * u} y={feet} size={0.86 * k} robe="#C7D3EA" skin="#8A5A3C" /><Praying x={cx + 0.66 * u} y={feet} size={0.86 * k} woman robe="#6A4C93" veil="#CDB8EC" skin="#E0B08C" /><Praying x={cx + 1.68 * u} y={feet} size={0.86 * k} woman robe="#1F6F78" veil="#93D3CE" skin="#B98260" /></>}
-      {tod === "dawn" && <><Praying x={cx - 1.1 * u} y={feet} size={0.9 * k} robe="#F3EEDD" skin="#C98F68" /><Praying x={cx + 1.2 * u} y={feet} size={0.86 * k} woman robe="#6A4C93" veil="#CDB8EC" skin="#E0B08C" /></>}
+        [-1.8, -1, 0.06, { robe: "#F4EFE2", skin: "#C68E67", rug: "#8C2F4E" }], [1.55, 1, 0.05, { woman: true, robe: "#8C3F5C", veil: "#F0C1C6", child: { robe: "#C9849C", veil: "#FBE3E0" } }], [-1.3, -1, 0.42, { robe: "#D5DEEE", skin: "#8A5A3C", vest: "#3E4A6B", child: { robe: "#E8C983", skin: "#8A5A3C" } }],
+        [2.15, 1, 0.34, { woman: true, robe: "#1F6F78", veil: "#8FD0CB" }], [-2.1, -1, 0.7, { robe: "#DCE6D6", skin: "#B07A55", vest: "#5D6B4B" }],
+      ].map(([f, s, at, who], i) => <Walker key={i} i={i} {...who} size={1.06 * k} from={cx + f * u} to={cx + s * (side + 17 * k)} y0={g + band - 2} y1={g + 4} at={at} />)}
+      {tod === "night" && <><Praying x={cx - 1.76 * u} y={feet} size={0.88 * k} robe="#F4EFE2" vest="#5D6B4B" skin="#C68E67" /><Praying x={cx - 0.58 * u} y={feet} size={0.88 * k} robe="#D5DEEE" skin="#8A5A3C" /><Praying x={cx + 0.6 * u} y={feet} size={0.88 * k} woman robe="#5E4690" veil="#C6B2E6" skin="#E2B491" /><Praying x={cx + 1.78 * u} y={feet} size={0.88 * k} woman robe="#1F6F78" veil="#8FD0CB" skin="#B98260" /></>}
+      {tod === "dawn" && <><Praying x={cx - 1.1 * u} y={feet} size={0.96 * k} robe="#F4EFE2" vest="#5D6B4B" skin="#C68E67" /><Praying x={cx + 1.1 * u} y={feet} size={0.96 * k} woman robe="#5E4690" veil="#C6B2E6" skin="#E2B491" /></>}
     </svg>
   );
 });

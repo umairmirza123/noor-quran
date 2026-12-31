@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useMemo, useRef } from "react";
 import { SU } from "./data";
 import { arch, CARVED, JEWELS, nearestPane, PANES, STARS, WIN } from "./geometry";
 import { startLight } from "./light";
@@ -9,9 +9,53 @@ const SKY = {
   sunset: ["#FF9C6E", "#9A6FD0"], evening: ["#8C7CEB", "#4C7FE0"], night: ["#3E78E8", "#36B3CF"],
 };
 export const paneColour = (n) => (SU[n - 1].t === "M" ? "#FFB938" : "#3FD59A");
+const NOBODY = new Set();
+
+// The glass itself. With `numbers`, every star carries the number of its surah.
+const Glass = ({ tod, lit, fresh = NOBODY, numbers }) => {
+  const [one, two] = SKY[tod];
+  return (
+    <>
+      <defs>
+        <radialGradient id="glass-M"><stop offset="0" stopColor="#FFF0C2" /><stop offset=".55" stopColor="#FFC24A" /><stop offset="1" stopColor="#F29A1F" /></radialGradient>
+        <radialGradient id="glass-D"><stop offset="0" stopColor="#D8FFE9" /><stop offset=".55" stopColor="#4FDFA6" /><stop offset="1" stopColor="#1DB083" /></radialGradient>
+        <clipPath id="within"><path d={arch(3)} /></clipPath>
+        <linearGradient id="glass-clear" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={WIN.w * 0.5} y2={WIN.h}><stop offset="0" stopColor={two} /><stop offset="1" stopColor={one} /></linearGradient>
+      </defs>
+      <path className="window-frame" d={arch(19)} />
+      <path className="window-rule" d={arch(13.5)} />
+      <path className="window-lead" d={arch(8)} />
+      <path className="carved" clipPath="url(#within)" d={CARVED.join("")} />
+      <g className="panes">
+        {!numbers && JEWELS.map((j, i) => <circle key={i} cx={j.x} cy={j.y} r="4.6" className="clear" fill={two} />)}
+        {STARS.map((d, i) => {
+          const on = lit.has(i + 1);
+          return <path key={i} d={d} className={on ? (fresh.has(i + 1) ? "pane lit fresh" : "pane lit") : "pane"} fill={on ? `url(#glass-${SU[i].t})` : numbers ? "#33427F" : "url(#glass-clear)"} />;
+        })}
+        {numbers && PANES.map((p, i) => <text key={i} x={p.x} y={p.y + 4.2} className={lit.has(i + 1) ? "lit" : undefined}>{i + 1}</text>)}
+      </g>
+    </>
+  );
+};
+
+// The same window, large, with a number on every star. Used for choosing a surah.
+export const NumberedWindow = ({ opened, chosen, onChoose }) => {
+  const lit = useMemo(() => new Set(opened), [opened]), c = PANES[chosen - 1];
+  const pick = (e) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const n = nearestPane(((e.clientX - box.left) / box.width) * WIN.w, ((e.clientY - box.top) / box.height) * WIN.h);
+    if (n) onChoose(n);
+  };
+  return (
+    <svg className="big-window" viewBox={`0 0 ${WIN.w} ${WIN.h}`} aria-hidden="true" onClick={pick} onPointerMove={(e) => { if (e.pointerType === "mouse" && e.buttons) pick(e); }}>
+      <Glass tod="night" lit={lit} numbers /><circle className="chosen" cx={c.x} cy={c.y} r="18" />
+    </svg>
+  );
+};
+
 let shown = null; // panes already lit when the window was last on screen
 
-export default function GlassWindow({ tod, night, opened, chosen, onChoose, roomRef, onPlace, sunAt }) {
+export default memo(function GlassWindow({ tod, night, opened, onChoose, roomRef, onPlace, sunAt }) {
   const canvas = useRef(null), svg = useRef(null), light = useRef(null);
   const lit = useMemo(() => new Set(opened), [opened]);
   const fresh = useMemo(() => new Set(shown ? opened.filter((n) => !shown.has(n)) : []), [opened]);
@@ -57,31 +101,13 @@ export default function GlassWindow({ tod, night, opened, chosen, onChoose, room
     const n = nearestPane(x, y);
     if (n) onChoose(n);
   };
-  const c = chosen && PANES[chosen - 1];
   return (
     <>
       <svg ref={svg} className="window" viewBox={`0 0 ${WIN.w} ${WIN.h}`} aria-hidden="true"
         onPointerDown={pick} onPointerMove={(e) => { if (e.pointerType === "mouse" || e.buttons) pick(e); }} onPointerLeave={() => light.current?.lean(0)}>
-        <defs>
-          <radialGradient id="glass-M"><stop offset="0" stopColor="#FFF0C2" /><stop offset=".55" stopColor="#FFC24A" /><stop offset="1" stopColor="#F29A1F" /></radialGradient>
-          <radialGradient id="glass-D"><stop offset="0" stopColor="#D8FFE9" /><stop offset=".55" stopColor="#4FDFA6" /><stop offset="1" stopColor="#1DB083" /></radialGradient>
-          <clipPath id="within"><path d={arch(3)} /></clipPath>
-          <linearGradient id="glass-clear" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={WIN.w * 0.5} y2={WIN.h}><stop offset="0" stopColor={two} /><stop offset="1" stopColor={one} /></linearGradient>
-        </defs>
-        <path className="window-frame" d={arch(19)} />
-        <path className="window-rule" d={arch(13.5)} />
-        <path className="window-lead" d={arch(8)} />
-        <path className="carved" clipPath="url(#within)" d={CARVED.join("")} />
-        <g className="panes">
-          {JEWELS.map((j, i) => <circle key={i} cx={j.x} cy={j.y} r="4.6" className="clear" fill={two} />)}
-          {STARS.map((d, i) => {
-            const on = lit.has(i + 1);
-            return <path key={i} d={d} className={on ? (fresh.has(i + 1) ? "pane lit fresh" : "pane lit") : "pane"} fill={on ? `url(#glass-${SU[i].t})` : "url(#glass-clear)"} />;
-          })}
-        </g>
-        {c && <circle className="chosen" cx={c.x} cy={c.y} r="19" />}
+        <Glass tod={tod} lit={lit} fresh={fresh} />
       </svg>
       <canvas ref={canvas} className="room-light" aria-hidden="true" />
     </>
   );
-}
+});

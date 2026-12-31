@@ -94,9 +94,8 @@ svg{flex:none}
 .walk{animation:walk 26s linear infinite;transform:translate(calc(var(--x0) + (var(--x1) - var(--x0))*var(--rest)),calc(var(--y0) + (var(--y1) - var(--y0))*var(--rest))) scale(calc(var(--s0)*(1 - .6*var(--rest))))}
 @keyframes walk{0%{transform:translate(var(--x0),var(--y0)) scale(var(--s0));opacity:0}6%{opacity:1}92%{opacity:1}100%{transform:translate(var(--x1),var(--y1)) scale(var(--s1));opacity:0}}
 .step{animation:step .62s ease-in-out infinite alternate}@keyframes step{to{transform:translateY(-2px)}}
-.legs path{stroke:#2B2A3A;stroke-width:5;stroke-linecap:round;animation:leg .62s ease-in-out infinite alternate}.legs path+path{animation-direction:alternate-reverse}
-@keyframes leg{from{transform:translateX(-3px)}to{transform:translateX(3px)}}
-.arm{fill:none;transform-origin:1px -62px;animation:arm 1.24s ease-in-out infinite alternate}@keyframes arm{from{transform:rotate(16deg)}to{transform:rotate(-20deg)}}
+.heel{animation:heel .62s ease-in-out infinite alternate}.heel.other{animation-direction:alternate-reverse}@keyframes heel{from{transform:translateY(0)}to{transform:translateY(-3.4px)}}
+.swing{transform-origin:-10px -62px;animation:swing .62s ease-in-out infinite alternate}.swing.other{transform-origin:10px -62px;animation-direction:alternate-reverse}@keyframes swing{from{transform:scaleY(1)}to{transform:scaleY(.93)}}
 .nod{transform-origin:2px -66px;animation:nod 5s ease-in-out infinite}@keyframes nod{50%{transform:rotate(5deg)}}
 .leaf-turn{transform-origin:0 0;animation:page 11s ease-in-out infinite}@keyframes page{0%,82%{transform:scaleX(1)}92%,100%{transform:scaleX(-1)}}
 .sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 6s ease-in-out infinite}@keyframes sway{50%{transform:rotate(2deg)}}
@@ -117,6 +116,7 @@ svg{flex:none}
 .room-light{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .greeting{position:relative;z-index:3;padding:0 72px 0 20px}
 .greeting h1{font-size:27px}
+.wish{font-size:16.5px;font-weight:500;line-height:1.3}
 .window{position:relative;z-index:1;display:block;width:min(57vw,300px,calc((100svh - 420px)*.74));min-width:204px;margin:22px auto 108px;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
 .window-frame{fill:#F4F8FC;stroke:#8EA6CB;stroke-width:1}
 .window-rule{fill:none;stroke:#B98420;stroke-width:1.6}
@@ -133,9 +133,27 @@ svg{flex:none}
 @keyframes ignite{0%{fill-opacity:.2;transform:scale(1)}35%{fill-opacity:1;transform:scale(1.9);filter:brightness(1.8)}100%{fill-opacity:1;transform:scale(1)}}
 .chosen{fill:none;stroke:#fff;stroke-width:2.4;filter:drop-shadow(0 0 4px rgba(0,0,0,.5))}
 .room-foot{position:relative;z-index:3;max-width:480px;margin:0 auto;padding:0 20px}
-.pane-note,.pane-name{min-height:64px;margin:4px 0 10px}
-.pane-note{display:grid;align-content:center;justify-items:center;text-align:center;line-height:1.35;font-size:16px;min-height:0;padding:7px 12px;border-radius:24px;background:color-mix(in srgb,var(--sheet) 86%,transparent);color:var(--ink)}
-.pane-name{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:6px 8px 6px 18px;border-radius:32px;background:var(--sheet);animation:lift .35s cubic-bezier(.2,.8,.2,1)}
+.star-card{display:grid;gap:9px;margin:4px 0 10px;padding:11px 12px 12px 18px;border-radius:26px;background:color-mix(in srgb,var(--sheet) 92%,transparent);color:var(--ink)}
+.star-now{display:flex;align-items:center;gap:8px;animation:lift .35s cubic-bezier(.2,.8,.2,1)}
+.star-now p{flex:1;min-width:0;line-height:1.3}.star-now strong{display:block;font:600 20px/1.3 var(--show)}
+.star-now button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;font-weight:700;background:var(--wash)}.star-now .star-open{background:var(--light);color:#14204A}
+.star-key{list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15.5px;white-space:nowrap}.stars-sheet .star-key{justify-content:center}
+.star-key li{display:flex;align-items:center;gap:6px}
+.star-key i{width:15px;height:15px;background:#6F86C4;clip-path:polygon(50% 0,65% 14.6%,85.4% 14.6%,85.4% 35%,100% 50%,85.4% 65%,85.4% 85.4%,65% 85.4%,50% 100%,35% 85.4%,14.6% 85.4%,14.6% 65%,0 50%,14.6% 35%,14.6% 14.6%,35% 14.6%)}
+.star-key .gold{background:#F2A62B}.star-key .green{background:#1DB083}
+.star-name{position:absolute;z-index:3;width:0;height:0;pointer-events:none;color:#0F1E4F}
+.star-name i{position:absolute;left:calc(var(--size)/-2);top:calc(var(--size)/-2);width:var(--size);height:var(--size);border-radius:50%;border:2px solid #fff;box-shadow:0 0 14px 3px rgba(255,255,255,.75);animation:find 1.8s ease-in-out infinite alternate}
+.star-name.gold i{box-shadow:0 0 16px 5px rgba(255,194,74,.95)}.star-name.green i{box-shadow:0 0 16px 5px rgba(79,223,166,.95)}
+@keyframes find{from{transform:scale(.86)}to{transform:scale(1.12)}}
+.star-name span{position:absolute;bottom:calc(var(--size)/2 + 9px);left:0;transform:translateX(-50%);padding:4px 13px 5px;border-radius:15px;white-space:nowrap;background:#fff;font:600 16.5px/1.35 var(--show);box-shadow:0 2px 12px rgba(8,18,50,.35);animation:named .45s cubic-bezier(.2,.8,.2,1)}
+.star-name span::after{content:"";position:absolute;left:50%;top:100%;margin:-1px 0 0 -6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+@keyframes named{from{opacity:0;transform:translate(-50%,7px)}}
+.stars-sheet .sheet-body{display:grid;grid-auto-rows:max-content;gap:12px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.stars-lead{color:var(--soft);line-height:1.4}
+.big-window{display:block;width:min(100%,calc((92dvh - 290px)*.74));min-width:min(100%,290px);height:auto;margin:0 auto;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.big-window text{font:700 11.5px var(--ui);text-anchor:middle;fill:#E4EAFB;font-variant-numeric:lining-nums;pointer-events:none}.big-window text.lit{fill:#14204A}
+.stars-sheet .pane-name{position:sticky;bottom:0;background:var(--wash);box-shadow:0 14px 0 9px var(--sheet)}
+.pane-name{min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:6px 8px 6px 18px;border-radius:32px;background:var(--sheet);animation:lift .35s cubic-bezier(.2,.8,.2,1)}
 .pane-name span{display:grid;min-width:0;line-height:1.25}.pane-name strong{font:600 20px/1.3 var(--show)}
 .pane-name b{padding:12px 20px;border-radius:26px;background:var(--light);color:#14204A}
 @keyframes lift{from{transform:translateY(10px);opacity:0}}

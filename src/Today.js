@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { API, SU, MOODS, quranApi } from "./data";
 import { go, goFrom } from "./hooks";
-import { Icon } from "./ui";
+import { Icon, Sheet } from "./ui";
 import Clock from "./Clock";
-import GlassWindow from "./GlassWindow";
+import GlassWindow, { NumberedWindow } from "./GlassWindow";
+import { PANES, WIN } from "./geometry";
 import Scene, { AIR } from "./Scene";
 import { Feelings } from "./Heal";
 import { Shamsa } from "./Shamsa";
@@ -35,15 +36,55 @@ function useDailyVerse() {
   return verse;
 }
 
+const KNOWN = [1, 18, 36, 55, 67, 112]; // named one after another until someone touches the glass
+
+// Points at one star and says which surah it is.
+function StarName({ win, chosen, first, opened }) {
+  const [turn, setTurn] = useState(0);
+  const round = useMemo(() => [...new Set([first, ...KNOWN])], [first]);
+  useEffect(() => {
+    if (chosen || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const t = setInterval(() => setTurn((x) => x + 1), 3600);
+    return () => clearInterval(t);
+  }, [chosen]);
+  const n = chosen || round[turn % round.length], p = PANES[n - 1], s = SU[n - 1];
+  const glow = !opened.includes(n) ? "" : s.t === "M" ? " gold" : " green";
+  return (
+    <div key={n} className={`star-name${glow}`} aria-hidden="true" style={{ left: win[0] + (p.x / WIN.w) * win[2], top: win[1] + (p.y / WIN.h) * win[3], "--size": `${(34 / WIN.w) * win[2]}px` }}>
+      <i /><span>{n}. {s.e}</span>
+    </div>
+  );
+}
+
+const Key = () => (
+  <ul className="star-key">
+    <li><i className="gold" />Makkah</li><li><i className="green" />Madinah</li><li><i />Not opened yet</li>
+  </ul>
+);
+
+function AllStars({ opened, first, onClose }) {
+  const [n, setN] = useState(first);
+  const s = SU[n - 1];
+  return (
+    <Sheet title="Every star is a surah" onClose={onClose} className="stars-sheet">
+      <p className="stars-lead">{opened.length ? `You have lit ${opened.length} of 114.` : "All 114 are waiting for you."} Tap a number to choose a surah.</p>
+      <NumberedWindow opened={opened} chosen={n} onChoose={setN} />
+      <Key />
+      <button className="pane-name" onClick={() => { onClose(); go(`surah/${n}`); }}><span aria-live="polite"><strong>{s.n}. {s.e}</strong><small>{s.m}, {s.v} ayat</small></span><b>Open</b></button>
+    </Sheet>
+  );
+}
+
 export default function Today({ tod, night, opened, last, onDedication, onListen }) {
   const daily = useDailyVerse();
   const [chosen, setChosen] = useState(null);
+  const [all, setAll] = useState(false);
   const room = useRef(null);
   const sunAt = useRef(0.5);
   const [box, setBox] = useState(null);
   const onPlace = useCallback((w, h, win) => {
     const wide = w > 795, k = wide ? 1.3 : Math.max(0.9, Math.min(1.15, w / 390)), ground = Math.round(win[1] + win[3] * 0.98);
-    const next = { w: Math.round(w), h: Math.round(h), win: win.map(Math.round), ground, k, band: wide ? 142 : 108, peak: Math.max(40, Math.round(win[1]) - 14) };
+    const next = { w: Math.round(w), h: Math.round(h), win: win.map(Math.round), ground, k, band: wide ? 142 : 108, peak: Math.max(40, Math.round(win[1]) + (wide ? -14 : 5)) };
     setBox((b) => (b && JSON.stringify(b) === JSON.stringify(next) ? b : next));
   }, []);
   const onSun = useCallback((x) => { sunAt.current = x; sunAt.move?.(x); }, []);
@@ -61,16 +102,23 @@ export default function Today({ tod, night, opened, last, onDedication, onListen
         {box && <Scene tod={tod} box={box} onSun={onSun} />}
         <header className="greeting">
           <h1>Assalamu alaikum</h1>
+          <p className="wish">{GREETING[tod]}</p>
           <Clock />
         </header>
-        <GlassWindow tod={tod} night={night} opened={opened} chosen={chosen} onChoose={setChosen} roomRef={room} onPlace={onPlace} sunAt={sunAt} />
+        <GlassWindow tod={tod} night={night} opened={opened} onChoose={setChosen} roomRef={room} onPlace={onPlace} sunAt={sunAt} />
+        {box && <StarName win={box.win} chosen={chosen} first={next.n} opened={opened} />}
         <div className="room-foot">
-          {pane
-            ? <button key={pane.n} className="pane-name" onClick={() => go(`surah/${pane.n}`)}><span><strong>{pane.n}. {pane.e}</strong><small>{pane.m}, {pane.v} ayat</small></span><b>Open</b></button>
-            : <p className="pane-note"><strong>{GREETING[tod]}</strong>{opened.length ? `${opened.length} of 114 panes lit. Touch the glass to explore.` : "One pane for each surah. Open a surah to light it."}</p>}
+          <div className="star-card">
+            <div className="star-now" key={pane ? pane.n : 0}>
+              <p>{pane ? <><strong>{pane.n}. {pane.e}</strong>{pane.m}, {pane.v} ayat</> : <><strong>Every star is a surah</strong>Open one and its star lights up.{opened.length > 0 && ` You have lit ${opened.length}.`}</>}</p>
+              <button className="star-all" onClick={() => setAll(true)}>See all</button>
+              {pane && <button className="star-open" onClick={() => go(`surah/${pane.n}`)}>Open</button>}
+            </div>
+            <Key />
+          </div>
           <button className="continue" onClick={(e) => goFrom(e, place ? place.to : "surah/1")}>
             <span>
-              <small>{place ? "Continue reading" : "Light the first pane"}</small>
+              <small>{place ? "Continue reading" : "Light your first star"}</small>
               <strong>{next.e}</strong>
               <small>{place ? place.detail : "The Opening, 7 ayat"}</small>
             </span>
@@ -96,6 +144,7 @@ export default function Today({ tod, night, opened, last, onDedication, onListen
         <div className="niche-row"><Feelings /></div>
       </section>
 
+      {all && <AllStars opened={opened} first={chosen || next.n} onClose={() => setAll(false)} />}
       <button className="dedication-line" onClick={onDedication}>
         <span lang="ar" className="arabic-name">رحمه الله</span>
         <span>In loving memory of <b>Sarwat Baig</b></span>
