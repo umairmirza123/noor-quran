@@ -53,7 +53,7 @@ const STONE = {
 
 // box: the size of the room, where the window stands in it, where the ground begins, and how large to draw people.
 export default memo(function Scene({ tod, box, onSun }) {
-  const { w, h, win, ground: g, k, band } = box, cx = win[0] + win[2] / 2, u = 78 * Math.min(k, 1.3), feet = g + band - 10;
+  const { w, h, win, ground: g, k, band } = box, cx = win[0] + win[2] / 2, u = 78 * Math.min(k, 1.3), feet = g + band - 10, q = Math.min(k, (band - 12) / 96);
   const [far, mid, near] = LAND[tod], [wall, dome, trim] = STONE[tod];
   const day = tod === "morning" || tod === "midday" || tod === "afternoon";
   const garden = tod === "midday" || tod === "afternoon", walk = tod === "sunset" || tod === "evening", warm = tod === "afternoon";
@@ -75,15 +75,15 @@ export default memo(function Scene({ tod, box, onSun }) {
       {day && <><Tree x={cx - side - 62 * k} y={g + 16 * k} size={0.8 * k} leaf={leaf[0]} light={leaf[1]} /><Tree x={cx + side + 64 * k} y={g + 14 * k} size={0.74 * k} leaf={leaf[0]} light={leaf[1]} wait={-4} /></>}
       {tod === "morning" && <><Flowers w={w} y={g + band * 0.42} tall={band * 0.5} /></>}
       {garden && <>
-        <Reader x={cx - 1.32 * u} y={feet} k={0.95 * k} robe="#F4EFE2" shade="#7C6A4A" skin="#C68E67" /><Reader x={cx + 1.32 * u} y={feet} k={0.95 * k} flip woman robe="#6B4E9E" shade="#5B4189" veil="#CDB9EA" skin="#E2B491" />
+        <Reader x={cx - 1.32 * u} y={feet} k={0.95 * q} robe="#F4EFE2" shade="#7C6A4A" skin="#C68E67" /><Reader x={cx + 1.32 * u} y={feet} k={0.95 * q} flip woman robe="#6B4E9E" shade="#5B4189" veil="#CDB9EA" skin="#E2B491" />
         {[-2, -1.2, 1, 1.9].map((f, i) => <path key={f} className="fall" style={{ "--x": `${cx + f * u}px`, "--g": `${g}px`, animationDelay: `${-i * 3.4}s` }} d="M0 0Q5 -5 9 0Q5 4 0 0Z" fill={warm ? "#E2A53C" : "#7CCB78"} />)}
       </>}
       {walk && [
         [-1.8, -1, 0.06, { robe: "#F4EFE2", skin: "#C68E67", rug: "#8C2F4E" }], [1.55, 1, 0.05, { woman: true, robe: "#8C3F5C", veil: "#F0C1C6", child: { robe: "#C9849C", veil: "#FBE3E0" } }], [-1.3, -1, 0.42, { robe: "#D5DEEE", skin: "#8A5A3C", vest: "#3E4A6B", child: { robe: "#E8C983", skin: "#8A5A3C" } }],
         [2.15, 1, 0.34, { woman: true, robe: "#1F6F78", veil: "#8FD0CB" }], [-2.1, -1, 0.7, { robe: "#DCE6D6", skin: "#B07A55", vest: "#5D6B4B" }],
       ].map(([f, s, at, who], i) => <Walker key={i} i={i} {...who} size={1.06 * k} from={cx + f * u} to={cx + s * (side + 17 * k)} y0={g + band - 2} y1={g + 4} at={at} />)}
-      {tod === "night" && <><Praying x={cx - 1.76 * u} y={feet} size={0.88 * k} robe="#F4EFE2" vest="#5D6B4B" skin="#C68E67" /><Praying x={cx - 0.58 * u} y={feet} size={0.88 * k} robe="#D5DEEE" skin="#8A5A3C" /><Praying x={cx + 0.6 * u} y={feet} size={0.88 * k} woman robe="#5E4690" veil="#C6B2E6" skin="#E2B491" /><Praying x={cx + 1.78 * u} y={feet} size={0.88 * k} woman robe="#1F6F78" veil="#8FD0CB" skin="#B98260" /></>}
-      {tod === "dawn" && <><Praying x={cx - 1.1 * u} y={feet} size={0.96 * k} robe="#F4EFE2" vest="#5D6B4B" skin="#C68E67" /><Praying x={cx + 1.1 * u} y={feet} size={0.96 * k} woman robe="#5E4690" veil="#C6B2E6" skin="#E2B491" /></>}
+      {tod === "night" && <><Praying x={cx - 1.76 * u} y={feet} size={0.88 * q} robe="#F4EFE2" vest="#5D6B4B" skin="#C68E67" /><Praying x={cx - 0.58 * u} y={feet} size={0.88 * q} robe="#D5DEEE" skin="#8A5A3C" /><Praying x={cx + 0.6 * u} y={feet} size={0.88 * q} woman robe="#5E4690" veil="#C6B2E6" skin="#E2B491" /><Praying x={cx + 1.78 * u} y={feet} size={0.88 * q} woman robe="#1F6F78" veil="#8FD0CB" skin="#B98260" /></>}
+      {tod === "dawn" && <><Praying x={cx - 1.1 * u} y={feet} size={0.96 * q} robe="#F4EFE2" vest="#5D6B4B" skin="#C68E67" /><Praying x={cx + 1.1 * u} y={feet} size={0.96 * q} woman robe="#5E4690" veil="#C6B2E6" skin="#E2B491" /></>}
     </svg>
   );
 });
