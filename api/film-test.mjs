@@ -16,7 +16,7 @@ export default async function handler(req, res) {
     }
     const shot = SHOTS[req.query.do];
     if (!shot) return res.status(400).json({ error: "unknown" });
-    const out = await generateVideo({ model: "bytedance/seedance-2.6-flash", prompt: { image: shot[0], text: shot[1] }, duration: 5, resolution: "1280x720", aspectRatio: "3:4", generateAudio: false, maxRetries: 0, providerOptions: { bytedance: { pollTimeoutMs: 280000 } } });
+    const out = await generateVideo({ model: "bytedance/seedance-2.6-flash", prompt: { image: shot[0], text: shot[1] }, duration: 5, resolution: "1280x720", generateAudio: false, maxRetries: 0, providerOptions: { bytedance: { pollTimeoutMs: 280000 } } });
     res.setHeader("Content-Type", "video/mp4"); res.setHeader("Cache-Control", "no-store");
     res.write(Buffer.from(out.videos[0].uint8Array)); res.end();
   } catch (e) { res.status(500).json({ error: String(e?.message || e).slice(0, 900), name: e?.name, status: e?.statusCode }); }
