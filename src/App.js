@@ -12,6 +12,7 @@ import Welcome from "./Welcome";
 import Install, { installed } from "./Install";
 import { AIR } from "./Scene";
 import { PageReader, SurahReader } from "./Reader";
+import { Hadith, Seerah } from "./Coming";
 
 /* Noor. In loving memory of Sarwat Baig, رحمه الله */
 
@@ -124,6 +125,7 @@ export default function App() {
   const wantsMushaf = a === "surah" && n && !c && settings.mode === "mushaf";
   useEffect(() => { if (wantsMushaf) window.location.replace(`#/page/${SURAH_PAGES[n]}`); }, [wantsMushaf, n]);
   const screen = a === "surah" || a === "page" ? "quran" : a || "";
+  const tab = a === "hadith" || a === "seerah" ? "" : screen; // opened from the home page, until they have a tab of their own
   useEffect(() => { if (a !== "surah" && a !== "page" && !(a === "hifz" && b)) window.scrollTo(0, 0); }, [a, b]);
 
   const shared = { settings, setSettings, recitation, onOpened, onLast: setLast, onSettings: () => setSheet("settings") };
@@ -141,13 +143,15 @@ export default function App() {
               : a === "quran" ? <Library view={["juz", "saved"].includes(b) ? b : "surahs"} opened={opened} saved={saved} notes={notes} onUnsave={onSave} />
                 : a === "search" ? <Search />
                   : a === "heal" ? <Heal mood={b} recitation={recitation} />
+                    : a === "hadith" ? <Hadith />
+                    : a === "seerah" ? <Seerah />
                     : <Today tod={tod} night={night} opened={opened} last={last} onDedication={remember} onInstall={() => setSheet("install")} onListen={(keys) => recitation.play(keys, 0, settings.rec)} />}
       </main>
       <div className="dock">
         {recitation.key && <Player r={{ ...recitation, reciterName }} onOpen={() => setSheet("listen")} />}
-        <nav className="tabs" aria-label="Main" style={{ "--at": Math.max(0, TABS.findIndex(([path]) => path === screen)) }}>
+        <nav className="tabs" aria-label="Main" style={{ "--at": Math.max(0, TABS.findIndex(([path]) => path === tab)) }}>
           {TABS.map(([path, icon, label]) => (
-            <button key={label} aria-current={screen === path ? "page" : undefined} onClick={() => { if (screen === path && !b) window.scrollTo({ top: 0, behavior: "smooth" }); go(path); }}><Icon name={icon} size={24} /><span>{label}</span></button>
+            <button key={label} aria-current={tab === path ? "page" : undefined} onClick={() => { if (screen === path && !b) window.scrollTo({ top: 0, behavior: "smooth" }); go(path); }}><Icon name={icon} size={24} /><span>{label}</span></button>
           ))}
         </nav>
       </div>

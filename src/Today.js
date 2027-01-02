@@ -9,6 +9,7 @@ import Scene, { AIR } from "./Scene";
 import { Feelings } from "./Heal";
 import { Invitation } from "./Install";
 import { Shamsa } from "./Shamsa";
+import { ComingToNoor } from "./Coming";
 
 const GREETING = {
   dawn: "May your day begin with barakah",
@@ -158,6 +159,8 @@ export default function Today({ tod, night, opened, last, onDedication, onListen
         <h2 className="column">How are you feeling?</h2>
         <div className="niche-row"><Feelings /></div>
       </section>
+
+      <ComingToNoor />
 
       {all && <AllStars opened={opened} first={chosen || next.n} onClose={() => setAll(false)} />}
       <Invitation onOpen={onInstall} />
