@@ -116,7 +116,7 @@ const Heart = () => (
   </g>
 );
 
-const wide = (t, f) => t.length * f * (f > 25 ? 0.47 : 0.44) + 26;
+const wide = (t, f) => t.length * f * (f > 25 ? 0.53 : 0.45) + 28;
 const Person = memo(function Person({ id, lit, chosen }) {
   const p = PEOPLE[id], [x, y] = AT[id], r = size(id), up = above.has(id), name = p.short || p.en, w = Math.max(wide(name, 29), p.tag ? wide(p.tag, 23) : 0);
   const top = id === "muhammad" ? 128 : up ? -r - 73 : r + 6;
