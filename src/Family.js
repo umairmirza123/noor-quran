@@ -399,7 +399,7 @@ export default function Family({ who }) {
 // The way in, from the home page and the Seerah page.
 export const FamilyCard = ({ from }) => (
   <button className="family-entry" onClick={() => { cameFrom = from; go("family"); }}>
-    <svg viewBox="0 0 350 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <svg viewBox="0 0 350 150" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
       <g fill="none" stroke="#C58E3C" strokeLinecap="round"><path d="M262 156C260 128 258 110 262 78" strokeWidth="7" /><path d="M261 112C240 108 226 104 214 88M262 104C284 102 300 96 312 80M262 78C256 56 240 46 224 40M262 78C266 54 282 44 300 36M262 78V26" strokeWidth="3.4" /></g>
       <g fill="#58B79A">{[[238, 107, 200], [286, 101, -20], [240, 52, 210], [285, 48, -40], [255, 46, 250], [269, 46, -70], [226, 98, 120], [300, 92, 40]].map(([x, y, a]) => <path key={`${x}${y}`} d={LEAF} transform={`translate(${x} ${y}) rotate(${a}) scale(.42)`} />)}</g>
       {[[214, 86, "kin"], [312, 78, "kin"], [224, 38, "child"], [300, 34, "child"], [262, 22, "grand"]].map(([x, y, g]) => <path key={`${x}${y}`} d={star(x, y, 13, 8, 0.86)} fill={GROUPS[g].color} stroke="#F0BE5A" strokeWidth="1.4" />)}
