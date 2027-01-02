@@ -95,7 +95,7 @@ export const Seerah = () => (
     <Back />
     <Arch label="A desert road winding through mountains at dusk, with two palm trees and no people"><SeerahScene /></Arch>
     <h1>The Seerah</h1>
-    <p className="lead">The life of the Prophet Muhammad <Blessing />, told in short animated films.</p>
+    <p className="lead">The life of the Prophet Muhammad{"\u00a0"}<Blessing />, told in short animated films.</p>
     <Soon />
     <div className="coming-card">
       <h2>Made with care</h2>
@@ -109,7 +109,7 @@ export const Hadith = () => (
     <Back />
     <Arch label="Two gilded books, Sahih al-Bukhari and Sahih Muslim, standing on a carved shelf under a glowing mosque lamp"><HadithScene /></Arch>
     <h1>Hadith</h1>
-    <p className="lead">The words and ways of the Prophet <Blessing />, from the two collections scholars trust most.</p>
+    <p className="lead">The words and ways of the Prophet{"\u00a0"}<Blessing />, from the two collections scholars trust most.</p>
     <Soon />
     <ul className="coming-card coming-books">
       {BOOKS.map((b) => (
@@ -137,7 +137,7 @@ export const ComingToNoor = () => (
         <path d="M196 158C232 151 252 146 237 139C226 133 240 129 239 121L241.500 121C244 129 234 133 248 139C272 148 254 153 244 158Z" fill="#F3C48B" opacity=".85" />
         <Palm x={300} y={98} />
       </svg>
-      <span><strong>The Seerah</strong><span>The life of the Prophet <Blessing /> in short films</span><Soon /></span>
+      <span><strong>The Seerah</strong><span>The life of the Prophet{"\u00a0"}<Blessing /> in short films</span><Soon /></span>
     </button>
     <div className="covers">
       {BOOKS.map((b) => (

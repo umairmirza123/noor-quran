@@ -487,6 +487,8 @@ textarea{width:100%;padding:14px;border-radius:16px;border:1.5px solid var(--lin
 .coming-books svg{width:46px;height:46px}.coming-books li>span:nth-child(2){flex:1;min-width:0;display:grid;line-height:1.25}
 .coming-books strong{font:600 20px/1.2 var(--show)}.coming-books .arabic-name{color:var(--tile);white-space:nowrap}
 .coming-note{margin:16px auto 20px;max-width:40ch;font-size:16px;line-height:1.4}
+.coming-books strong,.cover strong,.cover small{white-space:nowrap}
+@media (max-width:380px){.coming-books li{gap:10px}.coming-books svg{width:38px;height:38px}.coming-books strong{font-size:18px}.coming-books .arabic-name{font-size:19px}.covers{gap:10px}.cover{padding:20px 20px 20px 4px}.cover strong{font-size:16px}}
 
 /* Moving between screens */
 ::view-transition-old(root){animation:leave .22s ease both}
