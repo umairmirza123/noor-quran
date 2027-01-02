@@ -34,16 +34,17 @@ const PRAYER = { her: "رضي الله عنها", him: "رضي الله عنه",
 const ceYears = (h) => { const a = Math.floor(h * 0.970224 + 621.5774), b = Math.floor((h + 1) * 0.970224 + 621.5774); return a === b ? a : `${a}–${b}`; };
 const dated = (t) => t.replace(/\{(\d+):?(\d+)?\}/g, (_, h, ce) => `${h} AH (${ce || ceYears(Number(h))} CE)`);
 const BOOK = { B: ["Sahih al-Bukhari", "bukhari"], M: ["Sahih Muslim", "muslim"], D: ["Sunan Abi Dawud", "abudawud"], T: ["Jami' at-Tirmidhi", "tirmidhi"] };
-const Sources = ({ list }) => (
-  <p className="kin-sources"><b>Sources</b>{" "}
-    {list.map((s, i) => {
-      const [k, n] = s.split(" "), end = i < list.length - 1 ? "; " : ".";
-      if (k === "Q") return <span key={s}><a href={`#/surah/${n.replace(":", "/")}`}>Quran {n}</a>{end}</span>;
-      if (BOOK[k]) return <span key={s}><a href={`https://sunnah.com/${BOOK[k][1]}:${n}`} target="_blank" rel="noreferrer">{BOOK[k][0]} {n.replace(/[a-z]$/, "")}</a>{end}</span>;
-      return <span key={s}>{s}{end}</span>;
-    })}
-  </p>
-);
+const cite = (s) => {
+  const [k, n] = s.split(" ");
+  if (k === "Q") return <a href={`#/surah/${n.replace(":", "/")}`}>Quran {n}</a>;
+  if (BOOK[k]) return <a href={`https://sunnah.com/${BOOK[k][1]}:${n}`} target="_blank" rel="noreferrer">{BOOK[k][0]} {n.replace(/[a-z]$/, "")}</a>;
+  return s;
+};
+// Quran and hadith are kept apart from Seerah and history books, so that a historical report is never taken for a hadith.
+const Sources = ({ list }) => {
+  const first = list.filter((s) => /^[QBMDT] /.test(s)), books = list.filter((s) => !/^[QBMDT] /.test(s));
+  return <div className="kin-sources">{[["Quran and hadith", first], ["Seerah and history books", books]].map(([label, l]) => l.length > 0 && <p key={label}><b>{label}</b> {l.map((s, i) => <span key={s}>{cite(s)}{i < l.length - 1 ? "; " : "."}</span>)}</p>)}</div>;
+};
 const Bless = ({ children }) => String(children).split("ﷺ").flatMap((t, i) => (i ? [<span key={i} className="blessing">ﷺ</span>, t] : [t]));
 // Back to the page, and the place on it, that the tree was opened from.
 let cameFrom = "seerah";
@@ -325,7 +326,7 @@ export default function Family({ who }) {
           <section className="fs-part">
             <Crest id="children" title="His children" sub="Three sons and four daughters" tone="#8F4A08" />
             <div className="fs-panel">
-              <div className="fs-sons">{name({ id: "qasim", d: 74, note: "Died at about two" })}{name({ id: "abdullahson", d: 74, note: "Died young" })}{name({ id: "ibrahimson", d: 74, note: "Died 10 AH" })}</div>
+              <div className="fs-sons">{name({ id: "qasim", d: 74, note: "Died in early childhood" })}{name({ id: "abdullahson", d: 74, note: "Died young" })}{name({ id: "ibrahimson", d: 74, note: "Died 10 AH" })}</div>
               <p className="panel-note">All were children of Khadijah, except Ibrahim, the son of Mariyah.</p>
             </div>
           </section>
@@ -345,6 +346,7 @@ export default function Family({ who }) {
             <p lang="ar" className="salawat">اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ</p>
             <p>O Allah, send blessings upon Muhammad and upon the family of Muhammad.</p>
             <small><a href="https://sunnah.com/bukhari:3370" target="_blank" rel="noreferrer">Sahih al-Bukhari 3370</a></small>
+            <small>Lines that rest on Seerah and history books are historical reports, not hadith graded as authentic. Each card shows which is which.</small>
             <small>AH counts the years from the Hijrah, his <span className="blessing">ﷺ</span> move to Madinah in 622 CE. {dated("For example, {10:632}.")}</small>
           </section>
         </div>
