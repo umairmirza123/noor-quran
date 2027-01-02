@@ -300,7 +300,7 @@ export default function Family({ who }) {
     };
     flight.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(flight.current);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => { window.addEventListener("resize", show); return () => { window.removeEventListener("resize", show); cancelAnimationFrame(flight.current); }; }, [show]);
   useEffect(() => { if (!list) show(); }, [list, show]);
   useEffect(() => { const esc = (e) => { if (e.key === "Escape") close(); }; window.addEventListener("keydown", esc); return () => window.removeEventListener("keydown", esc); }, [close]);
