@@ -46,7 +46,12 @@ const badTop = ask.filter((k, i) => {
 check("every passage opens with its full ayat, including the one asked for", !badTop.length, badTop.slice(0, 5).join());
 
 const passages = results.filter((r, i) => r.first === ask[i]);
-check("1,895 passages", passages.length === 1895, passages.length);
+check("1,896 passages", passages.length === 1896, passages.length);
+const surah = (k) => k.split(":")[0];
+const crossing = passages.filter((p) => surah(p.first) !== surah(p.last)).map((p) => p.first);
+check("no explanation is shared by two surahs", !crossing.length, crossing.join());
+const silent = AYAH_COUNTS.map((_, i) => String(i + 1)).filter((s) => !passages.some((p) => surah(p.first) === s && p.blocks.some((b) => b.here)));
+check("the explanation of every surah quotes that surah", !silent.length, silent.join());
 const blocks = passages.flatMap((p) => p.blocks.map((b) => ({ ...b, at: p.first })));
 const lines = blocks.filter((b) => b.type === "quran").flatMap((b) => b.lines.map((l) => ({ l, at: b.at })));
 const unknown = lines.filter(({ l }) => !l || !wholeText.includes(l));

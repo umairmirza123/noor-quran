@@ -43,7 +43,7 @@ async function get(path, headers) {
   for (let attempt = 0; attempt < 3; attempt++) {
     if (attempt) await new Promise((r) => setTimeout(r, 300 * attempt));
     try {
-      const res = await fetch(`${API_URL}${path}`, { headers });
+      const res = await fetch(path[0] === "/" ? API_URL + path : path, { headers });
       if (res.ok) return await res.json();
       last = new Error(`${path.split("?")[0]}: ${res.status}`);
     } catch (err) {
@@ -104,11 +104,17 @@ function getLookup(headers) {
   return lookup;
 }
 
+// For Surah Al-Fil the usual address gives the explanation of the surah before it (104).
+// The text Quran.com itself shows comes from this one, which needs our credentials.
+const TAFSIR_ELSEWHERE = {
+  "105:1": "https://apis.quran.foundation/content/api/qdc/tafsirs/en-tafisr-ibn-kathir/by_ayah/105:1",
+};
+
 async function getTafsir(key, headers) {
   const { first, last } = PASSAGE[key];
   const [quran, { tafsir }] = await Promise.all([
     getLookup(headers),
-    get(`/tafsirs/169/by_ayah/${key}`, headers),
+    get(TAFSIR_ELSEWHERE[first] || `/tafsirs/169/by_ayah/${key}`, headers),
   ]);
   // The source names the passage's first ayat; it must be the passage we expect.
   if (!tafsir || tafsir.resource_id !== 169 || !tafsir.text || Object.keys(tafsir.verses)[0] !== first) {
@@ -118,6 +124,8 @@ async function getTafsir(key, headers) {
   const blocks = parsed.map((b, i) => (b.type === "quran"
     ? findQuote(b.raw, first, quran, parsed[i + 1] && parsed[i + 1].text) || { type: "omitted" }
     : b));
+  // An explanation that quotes none of its own ayat belongs to another passage.
+  if (TAFSIR_ELSEWHERE[first] && !blocks.some((b) => b.here)) throw new Error("Tafsir is about another passage");
   return { first, last, ayat: passageAyat(PASSAGE[key], quran.verses), blocks };
 }
 
