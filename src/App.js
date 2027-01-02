@@ -14,6 +14,7 @@ import { AIR } from "./Scene";
 import { PageReader, SurahReader } from "./Reader";
 import { Hadith, Seerah } from "./Coming";
 import Family from "./Family";
+import FamilyScroll from "./FamilyScroll";
 
 /* Noor. In loving memory of Sarwat Baig, رحمه الله */
 
@@ -146,7 +147,7 @@ export default function App() {
                   : a === "heal" ? <Heal mood={b} recitation={recitation} />
                     : a === "hadith" ? <Hadith />
                     : a === "seerah" ? <Seerah />
-                    : a === "family" ? <Family who={b} />
+                    : a === "family" ? <><div className="compare" role="group" aria-label="Compare the designs"><button className={b !== "2" ? "on" : ""} onClick={() => go("family")}>Design 1</button><button className={b === "2" ? "on" : ""} onClick={() => go("family/2")}>Design 2</button></div>{b === "2" ? <FamilyScroll /> : <Family who={b} />}</>
                     : <Today tod={tod} night={night} opened={opened} last={last} onDedication={remember} onInstall={() => setSheet("install")} onListen={(keys) => recitation.play(keys, 0, settings.rec)} />}
       </main>
       <div className="dock">

@@ -62,7 +62,7 @@ const ROUTE = { muhammad: [] };
 const FATHERS = [...TRUNK].reverse(); // the line is always told through his father
 FATHERS.slice(1).forEach((id, i) => { ROUTE[id] = [FATHERS[i], ...ROUTE[FATHERS[i]]]; });
 for (let q = [...FATHERS]; q.length;) { const id = q.shift(); NEAR[id].forEach(([to, e]) => { if (!ROUTE[to]) { ROUTE[to] = [id, ...ROUTE[id]]; q.push(to); } }); }
-const pathOf = (id) => {
+export const pathOf = (id) => {
   const people = [id, ...ROUTE[id]], lines = new Set();
   people.slice(1).forEach((p, i) => { lines.add(key(p, people[i])); lines.add(key(people[i], p)); });
   return { people: new Set(people), lines };
@@ -79,7 +79,7 @@ const relatives = (id) => {
 /* ---------- Small pieces ---------- */
 const PRAYER = { her: "رضي الله عنها", him: "رضي الله عنه", peace: "عليه السلام", prophet: "ﷺ" };
 const ceYears = (h) => { const a = Math.floor(h * 0.970224 + 621.5774), b = Math.floor((h + 1) * 0.970224 + 621.5774); return a === b ? a : `${a}–${b}`; };
-const dated = (t) => t.replace(/\{(\d+):?(\d+)?\}/g, (_, h, ce) => `${h} AH (${ce || ceYears(Number(h))} CE)`);
+export const dated = (t) => t.replace(/\{(\d+):?(\d+)?\}/g, (_, h, ce) => `${h} AH (${ce || ceYears(Number(h))} CE)`);
 const BOOK = { B: ["Sahih al-Bukhari", "bukhari"], M: ["Sahih Muslim", "muslim"], D: ["Sunan Abi Dawud", "abudawud"], T: ["Jami' at-Tirmidhi", "tirmidhi"] };
 const Sources = ({ list }) => (
   <p className="kin-sources"><b>Sources</b>{" "}
@@ -91,7 +91,7 @@ const Sources = ({ list }) => (
     })}
   </p>
 );
-const Bless = ({ children }) => String(children).split("ﷺ").flatMap((t, i) => (i ? [<span key={i} className="blessing">ﷺ</span>, t] : [t]));
+export const Bless = ({ children }) => String(children).split("ﷺ").flatMap((t, i) => (i ? [<span key={i} className="blessing">ﷺ</span>, t] : [t]));
 const Medal = ({ id, r = 30 }) => { const p = PEOPLE[id]; return <svg className="medal-dot" viewBox="-50 -50 100 100" width={r * 2} height={r * 2} aria-hidden="true"><Face p={p} r={47} /></svg>; };
 
 // The medallion: an eight-pointed star in the colour of the person's place in the family.
@@ -169,7 +169,7 @@ const TITLES = [["His grandchildren", 520, -1020], ["His children", 660, -420], 
 const EVERYTHING = [-1000, TOP - 120, 1000, GROUND + 140];
 
 /* ---------- The card for one person ---------- */
-function Card({ id, pick, close }) {
+export function Card({ id, pick, close }) {
   const p = PEOPLE[id], rel = relatives(id), steps = [...ROUTE[id]].reverse();
   return (
     <>
@@ -190,7 +190,7 @@ function Card({ id, pick, close }) {
   );
 }
 
-function Step({ n, move, close, pick }) {
+export function Step({ n, move, close, pick }) {
   const s = WALK[n];
   return (
     <>
@@ -225,8 +225,8 @@ const FamilyList = ({ pick }) => (
 
 // Back to the page, and the place on it, that the tree was opened from.
 let cameFrom = "seerah";
-const leave = () => { go(cameFrom); [60, 700].forEach((t) => setTimeout(() => document.querySelector(".family-entry")?.scrollIntoView({ block: "center" }), t)); };
-const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const leave = () => { go(cameFrom); [60, 700].forEach((t) => setTimeout(() => document.querySelector(".family-entry")?.scrollIntoView({ block: "center" }), t)); };
+export const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 export default function Family({ who }) {

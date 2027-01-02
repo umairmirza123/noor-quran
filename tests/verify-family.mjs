@@ -13,4 +13,6 @@ check(seen.size === all.length, "everyone is joined to the tree");
 check(WIVES.length === 12 && CHILDREN.length === 7 && ORDER.length === 9 && AUNTS.length === 6, "eleven wives and Mariyah, seven children, nine uncles, six aunts");
 check(TRUNK.length === 22 && TRUNK[0] === "adnan" && TRUNK.at(-1) === "muhammad", "21 forefathers from Adnan to Abdullah");
 check(TRUNK.slice(1, 16).every((id, i) => !/(\d+)/.test(PEOPLE[id].rel) || Number(PEOPLE[id].rel.match(/\d+/)[0]) === 21 - i - 1), "forefathers are numbered in order");
+const wife = WIVES.filter((w) => w !== "khadijah" && w !== "mariyah");
+check(wife.every((w) => { const d = PEOPLE[w].died || PEOPLE[w].tag, y = (d.match(/\d+/g) || []); return d.startsWith("d. ") && y.length && y.every((n) => new RegExp(`\\{${n}[:}]`).test(PEOPLE[w].dates.replace(/Married[^.;]*[.;]/, w === "zaynabkh" ? "" : ""))); }), "the year of death beside each wife matches her card");
 process.exit(bad ? 1 : 0);
