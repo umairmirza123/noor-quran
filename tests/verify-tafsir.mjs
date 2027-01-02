@@ -50,7 +50,10 @@ check("1,896 passages", passages.length === 1896, passages.length);
 const surah = (k) => k.split(":")[0];
 const crossing = passages.filter((p) => surah(p.first) !== surah(p.last)).map((p) => p.first);
 check("no explanation is shared by two surahs", !crossing.length, crossing.join());
-const silent = AYAH_COUNTS.map((_, i) => String(i + 1)).filter((s) => !passages.some((p) => surah(p.first) === s && p.blocks.some((b) => b.here)));
+// Without Quran Foundation credentials, 105 links to Quran.com instead.
+const linked = passages.filter((p) => p.readAt).map((p) => surah(p.first));
+if (linked.length) console.log("  not in the app yet, linked instead: surah", linked.join());
+const silent = AYAH_COUNTS.map((_, i) => String(i + 1)).filter((s) => !linked.includes(s) && !passages.some((p) => surah(p.first) === s && p.blocks.some((b) => b.here)));
 check("the explanation of every surah quotes that surah", !silent.length, silent.join());
 const blocks = passages.flatMap((p) => p.blocks.map((b) => ({ ...b, at: p.first })));
 const lines = blocks.filter((b) => b.type === "quran").flatMap((b) => b.lines.map((l) => ({ l, at: b.at })));
@@ -67,7 +70,7 @@ check("no source HTML or unmatched Arabic reaches the app",
 const gaps = blocks.filter((b) => b.text && /\b(Prophet|Messenger|Muhammad) [,.;:?!)\]](?! *may Allah.s peace)/.test(b.text));
 check("no gap where the blessing on the Prophet was lost", !gaps.length, gaps.slice(0, 5).map((b) => b.at).join());
 check("the blessing is never written twice", !blocks.some((b) => b.text && /\ufdfa[ ,]*\ufdfa/.test(b.text)));
-const noEnglish = passages.filter((p) => !p.blocks.some((b) => b.type === "p")).map((p) => p.first).join();
+const noEnglish = passages.filter((p) => !p.readAt && !p.blocks.some((b) => b.type === "p")).map((p) => p.first).join();
 check("English text everywhere except the 2 passages the source is missing", noEnglish === "60:7,68:17", noEnglish);
 
 // Independent check: the tafsir often prints "(68:11)" after a quotation. It should be the

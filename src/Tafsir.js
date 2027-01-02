@@ -88,7 +88,9 @@ export default function Tafsir({ ayah, load, translation, surahs }) {
         if (b.type === "omitted") return <p key={i} className="fine">[Arabic not shown]</p>;
         return <p key={i}>{b.text}</p>;
       })}
-      {!data.blocks.some((b) => b.type === "p") && <p>The English edition we use has no explanation for this passage.</p>}
+      {!data.blocks.some((b) => b.type === "p") && (data.readAt
+        ? <p>This explanation is not in the app yet. You can <a href={data.readAt} target="_blank" rel="noreferrer">read it on Quran.com</a>.</p>
+        : <p>The English edition we use has no explanation for this passage.</p>)}
       {more && <button className="button" onClick={() => setOpen(!open)}>{open ? "Show less" : "Read more"}</button>}
       <p className="fine tafsir-credit">
         By Hafiz Ibn Kathir (d. 774 AH). Abridged English edition, from{" "}

@@ -109,9 +109,15 @@ function getLookup(headers) {
 const TAFSIR_ELSEWHERE = {
   "105:1": "https://apis.quran.foundation/content/api/qdc/tafsirs/en-tafisr-ibn-kathir/by_ayah/105:1",
 };
+// Until the credentials are set, the app says the text is missing and links to this page.
+const TAFSIR_PAGE = { "105:1": "https://quran.com/105:1/tafsirs/en-tafisr-ibn-kathir" };
 
 async function getTafsir(key, headers) {
   const { first, last } = PASSAGE[key];
+  if (TAFSIR_ELSEWHERE[first] && !headers["x-auth-token"]) {
+    const quran = await getLookup(headers);
+    return { first, last, ayat: passageAyat(PASSAGE[key], quran.verses), blocks: [], readAt: TAFSIR_PAGE[first] };
+  }
   const [quran, { tafsir }] = await Promise.all([
     getLookup(headers),
     get(TAFSIR_ELSEWHERE[first] || `/tafsirs/169/by_ayah/${key}`, headers),
