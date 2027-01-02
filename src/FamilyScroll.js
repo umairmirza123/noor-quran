@@ -65,6 +65,8 @@ export default function FamilyScroll() {
   const [lines, setLines] = useState({ w: 0, h: 0, list: [] });
   const page = useRef(null), sheet = useRef(null), card = useRef(null), bar = useRef(null), clip = useRef(null), chips = useRef(null);
 
+  const touched = useRef(false); // once the reader moves, the page no longer settles by itself
+
   // Where someone stands on the scroll.
   const spot = useCallback((id) => {
     const el = sheet.current && sheet.current.querySelector(`[data-id="${id}"] .roundel, [data-id="${id}"] .fs-sun`); if (!el) return null;
@@ -108,7 +110,7 @@ export default function FamilyScroll() {
   const glide = useCallback((y, smooth = true) => page.current.scrollTo({ top: y, behavior: smooth && !calm() ? "smooth" : "auto" }), []);
   const showHeart = useCallback((smooth) => { const h = spot("muhammad"); if (h) glide(h.y - Math.min(page.current.clientHeight * 0.46, 330), smooth); }, [spot, glide]);
   useEffect(() => { // the scroll opens in the middle, on his name; again once the fonts have settled
-    showHeart(false); const t = setTimeout(() => showHeart(false), 250);
+    showHeart(false); const t = setTimeout(() => { if (!touched.current) showHeart(false); }, 250);
     return () => clearTimeout(t);
   }, [showHeart]);
   const toPart = (id) => { setOpen(null); setStep(null); if (id === "heart") { showHeart(true); return; } const el = document.getElementById(`scroll-${id}`); if (el) glide(el.getBoundingClientRect().top - sheet.current.getBoundingClientRect().top - bar.current.offsetHeight + 4); };
@@ -158,7 +160,7 @@ export default function FamilyScroll() {
   const died = (id) => { const t = PEOPLE[id].died || PEOPLE[id].tag; return t && t.startsWith("d.") ? `Died ${t.slice(3)}` : ""; };
 
   return (
-    <div className={`family scrollbook${lit ? " picked2" : ""}`}>
+    <div className={`family scrollbook${lit ? " picked2" : ""}`} onPointerDown={() => { touched.current = true; }} onWheel={() => { touched.current = true; }} onClickCapture={() => { touched.current = true; }}>
       <div className="family-bar" ref={bar}>
         <div className="family-top">
           <button className="round" onClick={leave} aria-label="Back"><Icon name="back" /></button>
