@@ -1,6 +1,7 @@
 import { go } from "./hooks";
 import { Icon } from "./ui";
 import { star, weave } from "./geometry";
+import { FamilyCard } from "./Family";
 
 // Sections that are being prepared. The home page shows them under "Coming to Noor", and each has its own page.
 // No people, prophets or film scenes are drawn here: a desert road for the Seerah, two books on a shelf for hadith.
@@ -97,6 +98,7 @@ export const Seerah = () => (
     <h1>The Seerah</h1>
     <p className="lead">The life of the Prophet Muhammad{"\u00a0"}<Blessing />, told in short animated films.</p>
     <Soon />
+    <FamilyCard from="seerah" />
     <div className="coming-card">
       <h2>Made with care</h2>
       <p>The prophets, the Prophet's family and his Companions are never pictured. Each film shows its sources, and opens here only after a scholar has approved it.</p>
@@ -126,6 +128,7 @@ export const Hadith = () => (
 
 export const ComingToNoor = () => (
   <section className="coming column">
+    <FamilyCard from="" />
     <h2>Coming to Noor</h2>
     <p>New sections we are working on.</p>
     <button className="seerah-card" onClick={() => go("seerah")}>

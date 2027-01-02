@@ -13,6 +13,7 @@ import Install, { installed } from "./Install";
 import { AIR } from "./Scene";
 import { PageReader, SurahReader } from "./Reader";
 import { Hadith, Seerah } from "./Coming";
+import Family from "./Family";
 
 /* Noor. In loving memory of Sarwat Baig, رحمه الله */
 
@@ -125,7 +126,7 @@ export default function App() {
   const wantsMushaf = a === "surah" && n && !c && settings.mode === "mushaf";
   useEffect(() => { if (wantsMushaf) window.location.replace(`#/page/${SURAH_PAGES[n]}`); }, [wantsMushaf, n]);
   const screen = a === "surah" || a === "page" ? "quran" : a || "";
-  const tab = a === "hadith" || a === "seerah" ? "" : screen; // opened from the home page, until they have a tab of their own
+  const tab = ["hadith", "seerah", "family"].includes(a) ? "" : screen; // opened from the home page, until they have a tab of their own
   useEffect(() => { if (a !== "surah" && a !== "page" && !(a === "hifz" && b)) window.scrollTo(0, 0); }, [a, b]);
 
   const shared = { settings, setSettings, recitation, onOpened, onLast: setLast, onSettings: () => setSheet("settings") };
@@ -135,7 +136,7 @@ export default function App() {
   if (!welcomed || memorial !== null) return <Welcome again={welcomed} onDone={() => { const y = memorial; setWelcomed(true); setMemorial(null); if (y > 200) [0, 700].forEach((t) => setTimeout(() => document.querySelector(".dedication-line")?.scrollIntoView({ block: "center" }), t)); }} />;
   return (
     <div className={recitation.key ? "app has-player" : "app"}>
-      {screen !== "quran" || (a !== "surah" && a !== "page") ? <button className="round settings-button" onClick={() => setSheet("settings")} aria-label="Settings"><Icon name="settings" /></button> : null}
+      {a !== "family" && (screen !== "quran" || (a !== "surah" && a !== "page")) ? <button className="round settings-button" onClick={() => setSheet("settings")} aria-label="Settings"><Icon name="settings" /></button> : null}
       <main key={a === "surah" || a === "page" ? "reader" : screen}>
         {a === "page" && page ? <PageReader page={page} {...shared} />
           : a === "surah" && n ? (wantsMushaf ? null : surahReader(false))
@@ -145,6 +146,7 @@ export default function App() {
                   : a === "heal" ? <Heal mood={b} recitation={recitation} />
                     : a === "hadith" ? <Hadith />
                     : a === "seerah" ? <Seerah />
+                    : a === "family" ? <Family who={b} />
                     : <Today tod={tod} night={night} opened={opened} last={last} onDedication={remember} onInstall={() => setSheet("install")} onListen={(keys) => recitation.play(keys, 0, settings.rec)} />}
       </main>
       <div className="dock">
