@@ -569,7 +569,7 @@ textarea{width:100%;padding:14px;border-radius:16px;border:1.5px solid var(--lin
 .fs-panel .fs-name strong,.fs-panel .fs-name small,.fs-home .fs-name strong,.fs-home .fs-name small{background:none}
 .roundel{display:block;transition:transform .4s cubic-bezier(.3,1.5,.5,1)}.roundel-petals circle{fill:#F0BE5A}.roundel-ring{stroke:#F0BE5A;stroke-width:3.5}.roundel-line{fill:none;stroke:#F0BE5A;stroke-width:1;opacity:.8}
 .fs-sel .roundel{transform:scale(1.13)}.fs-sel .roundel-petals circle{fill:#FFD98A}.fs-sel .roundel{filter:drop-shadow(0 0 9px rgba(246,176,55,.95))}
-.picked2 .fs-name:not(.fs-sel):not(.lit),.picked2 .fs-tile:not(.fs-sel):not(.lit){opacity:.42}
+.roundel{border-radius:50%;background:radial-gradient(circle,var(--air) 66%,transparent 67%)}.roundel>*{transition:opacity .35s}.picked2 .fs-name:not(.fs-sel):not(.lit) .roundel>*{opacity:.42}.picked2 .fs-name:not(.fs-sel):not(.lit) strong,.picked2 .fs-name:not(.fs-sel):not(.lit) small{color:color-mix(in srgb,var(--ink) 48%,var(--air))}.picked2 .fs-tile:not(.fs-sel):not(.lit){opacity:.42}
 .fs-crest{display:grid;place-items:end center;min-height:124px;color:#fff}.fs-crest svg{position:absolute;inset:0;width:100%;height:100%}.fs-crest>div{position:relative;padding:0 12px 14px}
 .fs-crest h2{font-size:27px;line-height:1.1}.fs-crest p{color:#FFE9BE;font-size:16px;line-height:1.3}
 .fs-panel{background:var(--panel);border:2px solid #E0B252;border-top:0;border-radius:0 0 22px 22px;margin:-2px 1px 0;padding:20px 12px}
